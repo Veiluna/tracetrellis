@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.12.0 — Compare observed work**
+**v0.13.0 — Percentiles with a denominator**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.12.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.13.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -23,6 +23,7 @@ python tracetrellis.pyz --db demo.sqlite list --service model --status ok --min-
 python tracetrellis.pyz --db demo.sqlite export -o copy.json
 python tracetrellis.pyz --db demo.sqlite serve --port 8765
 python tracetrellis.pyz --db demo.sqlite compare baseline candidate
+python tracetrellis.pyz --db demo.sqlite stats --run baseline
 ```
 
 ## 中文上手
@@ -52,6 +53,10 @@ Accepts OTLP/JSON files containing `resourceSpans[].scopeSpans[].spans[]`, lower
 
 Open `http://127.0.0.1:8765`. The service binds only to loopback, rejects other Host/Origin values, serves bundled assets and does not make external requests. All span text uses text nodes. Stop with Ctrl+C. Local database contents are readable by local processes; this is a personal workstation tool, not a multi-user service.
 
+## Measurement conventions
+
+Times are integer nanoseconds; missing endpoints remain unknown. Durations are never inferred from events. Percentiles use nearest rank over known durations; `known` and `unknown` counts disclose the denominator. Comparisons group by service and operation, keeping absent groups explicit.
+
 ## Release downloads
 
 - [v0.1.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz)
@@ -66,6 +71,7 @@ Open `http://127.0.0.1:8765`. The service binds only to loopback, rejects other 
 - [v0.10.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.10.0/tracetrellis.pyz)
 - [v0.11.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.11.0/tracetrellis.pyz)
 - [v0.12.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.12.0/tracetrellis.pyz)
+- [v0.13.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.13.0/tracetrellis.pyz)
 
 ## Safe output files
 

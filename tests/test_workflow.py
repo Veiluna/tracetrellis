@@ -199,3 +199,11 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(extra["after"]["unknown"], 1)
         with self.assertRaises(TraceError):
             compare(data, "absent", "after")
+
+
+class StatisticsTests(unittest.TestCase):
+    def test_nearest_rank_and_unknown_denominator(self):
+        from tracetrellis.statistics import statistics
+        result = statistics([make_span(str(i), start_ns=0, end_ns=i) for i in range(1, 21)] + [make_span("unknown", end_ns=None)])
+        self.assertEqual(result, {"count": 21, "known": 20, "unknown": 1, "p50_ns": 10, "p95_ns": 19, "method": "nearest-rank"})
+        self.assertIsNone(statistics([])["p95_ns"])

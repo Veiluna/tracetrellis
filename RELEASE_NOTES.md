@@ -1,6 +1,6 @@
-# v0.12.0 — Compare observed work
+# v0.13.0 — Percentiles with a denominator
 
-Aggregate two runs by service and operation, showing counts, known/unknown durations and explicit absent groups in CLI and browser.
+Nearest-rank p50 and p95 use known durations only, with the known/unknown denominator visible in CLI and browser comparison.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

@@ -20,6 +20,9 @@ def aggregate(spans):
     for group in groups.values():
         if not group["known"]:
             group["total_duration_ns"] = None
+    from .statistics import statistics
+    for identity, group in groups.items():
+        group.update(statistics([s for s in spans if (s["service"], s["name"]) == identity]))
     return groups
 
 
