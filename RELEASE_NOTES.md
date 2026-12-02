@@ -1,6 +1,6 @@
-# v0.7.0 — Narrow an investigation
+# v0.8.0 — Carry a trace forward
 
-Combine run, service, explicit status and minimum-duration filters; incomplete durations are excluded only when a threshold requires them.
+Export stored native spans and reimport without losing event fields, nested attributes or unknown span extensions.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

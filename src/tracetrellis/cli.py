@@ -29,6 +29,9 @@ def build_parser():
     health.add_argument("--run")
     for flag in ("run", "service", "status", "min-ms"):
         listing.add_argument("--" + flag)
+    export = commands.add_parser("export", help="Lossless native span export")
+    export.add_argument("-o", "--output", required=True)
+    export.add_argument("--run")
     return parser
 
 
@@ -55,6 +58,9 @@ def execute(args):
         if args.command == "health":
             from .health import inspect_span
             return [{"run_id": s["run_id"], "trace_id": s["trace_id"], "span_id": s["span_id"], **inspect_span(s)} for s in store.spans() if not args.run or s["run_id"] == args.run]
+        if args.command == "export":
+            from .exporter import write_native
+            return write_native(args.output, [s for s in store.spans() if not args.run or s["run_id"] == args.run])
     finally:
         store.close()
 

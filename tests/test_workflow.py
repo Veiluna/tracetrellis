@@ -100,3 +100,13 @@ class QueryTests(unittest.TestCase):
         self.assertEqual([s["span_id"] for s in select(data, service="api", status="ok", min_ms="10")], ["a"])
         with self.assertRaises(TraceError):
             select(data, min_ms="NaN")
+
+
+class ExportTests(unittest.TestCase):
+    def test_unknown_fields_events_roundtrip(self):
+        from tracetrellis.exporter import document
+        value = make_span(attributes={"nested": {"future": [1, None]}}, events=[{"name": "event", "at_ns": 20, "future": {"value": True}}], future={"keep": 99})
+        store = Store(":memory:")
+        store.add(parse_document(native(value)))
+        self.assertEqual(parse_document(document(store.spans())), [value])
+        store.close()

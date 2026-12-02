@@ -63,3 +63,20 @@ class OutputSafetyTests(unittest.TestCase):
                     write_bytes(target, b"complete payload")
             self.assertFalse(target.exists())
             self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_all_output_commands_protect_database_and_input_aliases(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "trace.sqlite"
+            store = Store(db)
+            store.add([sample(run_id="before"), sample("b", run_id="after")])
+            store.close()
+            original = db.read_bytes()
+            commands = [['export']]
+            for command in commands:
+                self.assertEqual(self.invoke("--db", db, *command, "-o", db), 2)
+                self.assertEqual(db.read_bytes(), original)
+            output = Path(directory) / "existing.json"
+            output.write_bytes(b"untouched input")
+            for command in commands:
+                self.assertEqual(self.invoke("--db", db, *command, "-o", output), 2)
+                self.assertEqual(output.read_bytes(), b"untouched input")
