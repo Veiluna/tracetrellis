@@ -35,3 +35,14 @@ class PersistenceTests(unittest.TestCase):
             parse_document(native(make_span(start_ns=True)))
         with self.assertRaises(TraceError):
             parse_document(native(make_span(start_ns=31)))
+
+
+class TransactionTests(unittest.TestCase):
+    def test_exact_duplicates_and_conflict_rollback(self):
+        store = Store(":memory:")
+        self.assertEqual(store.add([make_span()]), {"inserted": 1, "unchanged": 0})
+        self.assertEqual(store.add([make_span()]), {"inserted": 0, "unchanged": 1})
+        with self.assertRaises(TraceError):
+            store.add([make_span("new"), make_span(name="conflict")])
+        self.assertEqual(store.spans(), [make_span()])
+        store.close()

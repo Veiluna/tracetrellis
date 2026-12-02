@@ -28,15 +28,20 @@ class Store:
             raise
 
     def add(self, spans):
-        inserted = 0
+        inserted = unchanged = 0
         with self.transaction():
             for span in spans:
-                try:
-                    self.connection.execute("INSERT INTO spans VALUES (?, ?, ?, ?)", (span["run_id"], span["trace_id"], span["span_id"], canonical(span)))
-                except sqlite3.IntegrityError as error:
-                    raise TraceError("Duplicate span ID") from error
-                inserted += 1
-        return {"inserted": inserted}
+                key = (span["run_id"], span["trace_id"], span["span_id"])
+                raw = canonical(span)
+                row = self.connection.execute("SELECT raw FROM spans WHERE run_id=? AND trace_id=? AND span_id=?", key).fetchone()
+                if row:
+                    if row[0] != raw:
+                        raise TraceError("Conflicting span ID: " + "/".join(key))
+                    unchanged += 1
+                else:
+                    self.connection.execute("INSERT INTO spans VALUES (?, ?, ?, ?)", (*key, raw))
+                    inserted += 1
+        return {"inserted": inserted, "unchanged": unchanged}
 
     def spans(self):
         return [json.loads(row[0]) for row in self.connection.execute("SELECT raw FROM spans ORDER BY run_id, trace_id, span_id")]

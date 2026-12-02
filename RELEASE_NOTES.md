@@ -1,6 +1,6 @@
-# v0.1.0 — A durable first trace
+# v0.2.0 — Import once, inspect again
 
-Native JSON spans persist in SQLite and appear through the normal CLI list command.
+Exact repeats are idempotent. Conflicting IDs roll back the entire batch, including new spans earlier in the batch.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.1.0 — A durable first trace**
+**v0.2.0 — Import once, inspect again**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.2.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -38,6 +38,7 @@ Source is split into dedicated modules, with responsibilities growing as feature
 ## Release downloads
 
 - [v0.1.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz)
+- [v0.2.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.2.0/tracetrellis.pyz)
 
 ## Safe output files
 
