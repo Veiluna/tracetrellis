@@ -71,7 +71,7 @@ class OutputSafetyTests(unittest.TestCase):
             store.add([sample(run_id="before"), sample("b", run_id="after")])
             store.close()
             original = db.read_bytes()
-            commands = [['export']]
+            commands = [['export'], ['redact', '--key', 'user.email']]
             for command in commands:
                 self.assertEqual(self.invoke("--db", db, *command, "-o", db), 2)
                 self.assertEqual(db.read_bytes(), original)
@@ -110,3 +110,16 @@ class CycleSelfTimeTests(unittest.TestCase):
         self.assertTrue(all(row["self_ns"] is None for row in rows))
         self.assertTrue(all(row["self_upper_bound_ns"] is None for row in rows))
         self.assertTrue(all("cyclic_ancestry" in row["diagnostics"] for row in rows))
+
+
+class RedactionBranchTests(unittest.TestCase):
+    def test_native_key_value_shape_does_not_skip_other_branches(self):
+        from tracetrellis.redaction import redact
+        suspicious = {"key": "user.email", "value": "unselected scalar", "user.email": "sample@example.test", "nested": {"user.email": "sample@example.test"}}
+        original = sample(attributes=suspicious, events=[{"name": "event", "attributes": suspicious}], otlp={"resource": {"attributes": [{"key": "user.email", "value": {"stringValue": "sample@example.test"}, "user.email": "sample@example.test"}]}})
+        redacted = redact([original], ["user.email"])
+        self.assertNotIn("sample@example.test", json.dumps(redacted))
+        self.assertIn("sample@example.test", json.dumps(original))
+        self.assertEqual(redacted[0]["attributes"]["value"], "unselected scalar")
+        nested = sample(otlp={"span": {"attributes": [{"key": "payload", "value": {"arrayValue": {"values": [{"kvlistValue": {"values": [{"key": "user.email", "value": {"stringValue": "nested@example.test"}}]}}]}}}]}})
+        self.assertNotIn("nested@example.test", json.dumps(redact([nested], ["user.email"])))

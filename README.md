@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.16.0 — Leave an investigation ready**
+**v0.17.0 — Make a scoped sharing copy**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.16.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.17.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -28,6 +28,7 @@ python tracetrellis.pyz --db demo.sqlite tokens --run baseline
 python tracetrellis.pyz --db demo.sqlite self-time --run baseline
 python tracetrellis.pyz --db demo.sqlite query save slow --service model --min-ms 5
 python tracetrellis.pyz --db demo.sqlite query run slow
+python tracetrellis.pyz --db demo.sqlite redact -o redacted.json --key user.email
 ```
 
 ## 中文上手
@@ -63,6 +64,10 @@ Times are integer nanoseconds; missing endpoints remain unknown. Durations are n
 
 Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` only. Nonnegative integer values are reported; incomplete pairs are partial, absent pairs unknown. No estimates or cost calculations.
 
+## Redaction boundary
+
+`redact` replaces values of named keys recursively in span attributes, event attributes and retained OTLP metadata. It also replaces span names, event names, status messages and OTLP free-text names/messages with `[redacted]`. IDs, run names, service names and other unknown native extension fields remain unchanged. It does not detect secrets automatically or scrub free text under unselected keys. Inspect the exported copy before sharing. The database is never modified.
+
 ## Release downloads
 
 - [v0.1.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz)
@@ -81,6 +86,7 @@ Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_toke
 - [v0.14.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.14.0/tracetrellis.pyz)
 - [v0.15.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.15.0/tracetrellis.pyz)
 - [v0.16.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.16.0/tracetrellis.pyz)
+- [v0.17.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.17.0/tracetrellis.pyz)
 
 ## Safe output files
 

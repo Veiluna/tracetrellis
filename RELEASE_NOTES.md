@@ -1,6 +1,6 @@
-# v0.16.0 — Leave an investigation ready
+# v0.17.0 — Make a scoped sharing copy
 
-Named query criteria persist in SQLite, reopen in a new process, and rerun against the current notebook rather than cached results.
+Redact selected attribute keys in native attributes, events and retained OTLP metadata, plus documented free-text names/messages, without changing stored spans.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

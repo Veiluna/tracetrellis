@@ -249,3 +249,15 @@ class SavedQueryTests(unittest.TestCase):
             self.assertEqual(len(run_query(store, "slow")), 2)
             self.assertEqual(list_queries(store)["slow"]["min_ms"], "1")
             store.close()
+
+
+class RedactionTests(unittest.TestCase):
+    def test_events_metadata_and_original_unchanged(self):
+        from tracetrellis.redaction import redact
+        original = make_span(name="private operation", status_message="secret", attributes={"user.email": "a@example.invalid", "keep": 1}, events=[{"name": "secret event", "attributes": {"user.email": "b@example.invalid"}}], otlp={"span": {"name": "secret", "events": [{"name": "secret", "attributes": [{"key": "user.email", "value": {"stringValue": "c@example.invalid"}}]}]}})
+        copy = redact([original], ["user.email"])[0]
+        self.assertNotIn("@example.invalid", json.dumps(copy))
+        self.assertEqual(copy["name"], "[redacted]")
+        self.assertEqual(copy["attributes"]["keep"], 1)
+        self.assertEqual(original["attributes"]["user.email"], "a@example.invalid")
+        self.assertEqual(original["events"][0]["name"], "secret event")

@@ -52,6 +52,10 @@ def build_parser():
     rerun = queries.add_parser("run")
     rerun.add_argument("name")
     queries.add_parser("list")
+    redact = commands.add_parser("redact", help="Write an explicitly scoped redacted native copy")
+    redact.add_argument("-o", "--output", required=True)
+    redact.add_argument("--key", action="append", required=True, help="Exact attribute key; repeat to select more")
+    redact.add_argument("--run")
     return parser
 
 
@@ -104,6 +108,11 @@ def execute(args):
             if args.query_command == "run":
                 return run_query(store, args.name)
             return list_queries(store)
+        if args.command == "redact":
+            from .exporter import write_native
+            from .redaction import redact
+            spans = [s for s in store.spans() if not args.run or s["run_id"] == args.run]
+            return write_native(args.output, redact(spans, args.key))
     finally:
         store.close()
 
