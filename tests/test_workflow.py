@@ -207,3 +207,14 @@ class StatisticsTests(unittest.TestCase):
         result = statistics([make_span(str(i), start_ns=0, end_ns=i) for i in range(1, 21)] + [make_span("unknown", end_ns=None)])
         self.assertEqual(result, {"count": 21, "known": 20, "unknown": 1, "p50_ns": 10, "p95_ns": 19, "method": "nearest-rank"})
         self.assertIsNone(statistics([])["p95_ns"])
+
+
+class TokenTests(unittest.TestCase):
+    def test_partial_unknown_and_reported(self):
+        from tracetrellis.tokens import token_usage
+        data = [make_span("a", attributes={"gen_ai.usage.input_tokens": 10, "gen_ai.usage.output_tokens": 3}), make_span("b", attributes={"gen_ai.usage.input_tokens": 8}), make_span("c"), make_span("d", attributes={"gen_ai.usage.input_tokens": True})]
+        result = token_usage(data)
+        self.assertEqual((result["reported"], result["partial"], result["unknown"]), (1, 1, 2))
+        self.assertEqual(result["reported_input_tokens"], 18)
+        self.assertEqual(result["reported_output_tokens"], 3)
+        self.assertEqual(result["invalid_fields"], 1)

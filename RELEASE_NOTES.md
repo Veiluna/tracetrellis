@@ -1,6 +1,6 @@
-# v0.13.0 — Percentiles with a denominator
+# v0.14.0 — Usage without guesses
 
-Nearest-rank p50 and p95 use known durations only, with the known/unknown denominator visible in CLI and browser comparison.
+Read reported input/output token attributes, distinguish complete pairs from partial and unknown spans, and disclose invalid fields.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

@@ -39,6 +39,8 @@ def build_parser():
     compare.add_argument("after")
     stats = commands.add_parser("stats", help="Nearest-rank p50/p95 with known/unknown counts")
     stats.add_argument("--run")
+    tokens = commands.add_parser("tokens", help="Reported, partial and unknown LLM usage")
+    tokens.add_argument("--run")
     return parser
 
 
@@ -78,6 +80,9 @@ def execute(args):
         if args.command == "stats":
             from .statistics import statistics
             return statistics([s for s in store.spans() if not args.run or s["run_id"] == args.run])
+        if args.command == "tokens":
+            from .tokens import token_usage
+            return token_usage([s for s in store.spans() if not args.run or s["run_id"] == args.run])
     finally:
         store.close()
 

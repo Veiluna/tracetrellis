@@ -113,7 +113,7 @@ def create_server(database, port=8765):
                     self.send(200, {"runs": sorted({s["run_id"] for s in spans}), "token": self.server.token})
                 elif url.path == "/api/spans":
                     selected = select(spans, **{k: query.get(k) or None for k in ("run", "service", "status", "min_ms")})
-                    self.send(200, {"spans": [{**s, "duration_ns": duration_ns(s), **inspect_span(s)} for s in selected], "statistics": __import__("tracetrellis.statistics", fromlist=["statistics"]).statistics(selected), "diagnostics": visible_diagnostics(spans, selected), "waterfall": __import__("tracetrellis.waterfall", fromlist=["waterfall"]).waterfall(selected)})
+                    self.send(200, {"spans": [{**s, "duration_ns": duration_ns(s), **inspect_span(s)} for s in selected], "tokens": __import__("tracetrellis.tokens", fromlist=["token_usage"]).token_usage(selected), "statistics": __import__("tracetrellis.statistics", fromlist=["statistics"]).statistics(selected), "diagnostics": visible_diagnostics(spans, selected), "waterfall": __import__("tracetrellis.waterfall", fromlist=["waterfall"]).waterfall(selected)})
                 elif url.path == "/api/compare":
                     from .compare import compare
                     self.send(200, compare(spans, query.get("before"), query.get("after")))
