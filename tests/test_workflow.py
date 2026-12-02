@@ -81,3 +81,13 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual([e["name"] for e in result], ["first", "first", "second", "unknown"])
         self.assertEqual([e["span_id"] for e in result[:2]], ["a", "b"])
         self.assertEqual(result[0]["at_ns"], 9007199254740993)
+
+
+class StatusTests(unittest.TestCase):
+    def test_unknown_unset_and_exception(self):
+        from tracetrellis.health import inspect_span
+        self.assertEqual(inspect_span(make_span())["status"], "unknown")
+        self.assertEqual(inspect_span(make_span(status="unset"))["status"], "unset")
+        result = inspect_span(make_span(status="ok", events=[{"name": "exception"}]))
+        self.assertEqual(result, {"status": "ok", "failed": False, "exception_events": 1})
+        self.assertTrue(inspect_span(make_span(status="error"))["failed"])

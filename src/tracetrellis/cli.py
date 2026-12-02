@@ -25,6 +25,8 @@ def build_parser():
     tree.add_argument("--run")
     events = commands.add_parser("timeline", help="Events in stable nanosecond order")
     events.add_argument("--run")
+    health = commands.add_parser("health", help="Status and exception evidence")
+    health.add_argument("--run")
     return parser
 
 
@@ -47,6 +49,9 @@ def execute(args):
         if args.command == "timeline":
             from .timeline import timeline
             return timeline([s for s in store.spans() if not args.run or s["run_id"] == args.run])
+        if args.command == "health":
+            from .health import inspect_span
+            return [{"run_id": s["run_id"], "trace_id": s["trace_id"], "span_id": s["span_id"], **inspect_span(s)} for s in store.spans() if not args.run or s["run_id"] == args.run]
     finally:
         store.close()
 

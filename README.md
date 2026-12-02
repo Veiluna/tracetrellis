@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.5.0 — Events keep their order**
+**v0.6.0 — Failure evidence stays explicit**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.5.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.6.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -51,6 +51,7 @@ Accepts OTLP/JSON files containing `resourceSpans[].scopeSpans[].spans[]`, lower
 - [v0.3.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.3.0/tracetrellis.pyz)
 - [v0.4.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.4.0/tracetrellis.pyz)
 - [v0.5.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.5.0/tracetrellis.pyz)
+- [v0.6.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.6.0/tracetrellis.pyz)
 
 ## Safe output files
 

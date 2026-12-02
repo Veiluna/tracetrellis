@@ -1,6 +1,6 @@
-# v0.5.0 — Events keep their order
+# v0.6.0 — Failure evidence stays explicit
 
-Nanosecond event ordering uses deterministic span keys and original event indices to break ties; missing timestamps stay unknown.
+Classify error, ok, unset and unknown status independently from exception events; missing evidence never implies success.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 
