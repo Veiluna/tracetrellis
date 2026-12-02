@@ -1,0 +1,108 @@
+{
+  "format": "tracetrellis/1",
+  "spans": [
+    {
+      "run_id": "baseline",
+      "trace_id": "trace-01",
+      "span_id": "root",
+      "service": "gateway",
+      "name": "POST /answer",
+      "start_ns": 1000000000,
+      "end_ns": 1120000000,
+      "status": "ok",
+      "attributes": {
+        "user.email": "demo@example.invalid"
+      }
+    },
+    {
+      "run_id": "baseline",
+      "trace_id": "trace-01",
+      "span_id": "search",
+      "service": "search",
+      "name": "retrieve",
+      "start_ns": 1010000000,
+      "end_ns": 1050000000,
+      "parent_id": "root",
+      "status": "ok",
+      "events": [
+        {
+          "name": "cache.miss",
+          "at_ns": 1011000000,
+          "attributes": {
+            "query": "synthetic question"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "baseline",
+      "trace_id": "trace-01",
+      "span_id": "model",
+      "service": "model",
+      "name": "complete",
+      "start_ns": 1030000000,
+      "end_ns": 1110000000,
+      "parent_id": "root",
+      "status": "ok",
+      "attributes": {
+        "gen_ai.usage.input_tokens": 120,
+        "gen_ai.usage.output_tokens": 45
+      }
+    },
+    {
+      "run_id": "baseline",
+      "trace_id": "trace-01",
+      "span_id": "unknown",
+      "service": "worker",
+      "name": "background",
+      "start_ns": null,
+      "end_ns": null,
+      "parent_id": "root"
+    },
+    {
+      "run_id": "candidate",
+      "trace_id": "trace-01",
+      "span_id": "root",
+      "service": "gateway",
+      "name": "POST /answer",
+      "start_ns": 2000000000,
+      "end_ns": 2160000000,
+      "status": "error"
+    },
+    {
+      "run_id": "candidate",
+      "trace_id": "trace-01",
+      "span_id": "search",
+      "service": "search",
+      "name": "retrieve",
+      "start_ns": 2010000000,
+      "end_ns": 2050000000,
+      "parent_id": "root",
+      "status": "ok"
+    },
+    {
+      "run_id": "candidate",
+      "trace_id": "trace-01",
+      "span_id": "model",
+      "service": "model",
+      "name": "complete",
+      "start_ns": 2030000000,
+      "end_ns": 2150000000,
+      "parent_id": "root",
+      "status": "error",
+      "attributes": {
+        "gen_ai.usage.input_tokens": 130
+      },
+      "events": [
+        {
+          "name": "exception",
+          "at_ns": 2149000000,
+          "attributes": {
+            "exception.type": "Timeout",
+            "exception.message": "synthetic timeout"
+          }
+        }
+      ]
+    }
+  ]
+}

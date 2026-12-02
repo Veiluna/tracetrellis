@@ -1,0 +1,65 @@
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from tracetrellis.cli import main
+from tracetrellis.errors import TraceError
+from tracetrellis.store import Store
+
+
+def sample(sid="a", **fields):
+    value = {"run_id": "run", "trace_id": "trace", "span_id": sid, "service": "api", "name": "request", "start_ns": 10, "end_ns": 30, "status": "ok"}
+    value.update(fields)
+    return value
+
+
+class OutputSafetyTests(unittest.TestCase):
+    def invoke(self, *args):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return main(list(map(str, args)))
+
+    def test_sample_protects_not_yet_created_database_and_sidecar(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "trace.sqlite"
+            self.assertEqual(self.invoke("--db", db, "sample", "-o", db), 2)
+            self.assertFalse(db.exists())
+            self.assertEqual(self.invoke("--db", db, "sample", "-o", str(db) + "-wal"), 2)
+            self.assertFalse(db.exists())
+            self.assertFalse(Path(str(db) + "-wal").exists())
+
+    def test_existing_files_and_aliases_are_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "trace.sqlite"
+            store = Store(db)
+            store.add([sample()])
+            store.close()
+            original = db.read_bytes()
+            alias = Path(directory) / "alias.sqlite"
+            os.link(db, alias)
+            for target in (db, alias, db.parent / "." / db.name):
+                self.assertEqual(self.invoke("--db", db, "sample", "-o", target), 2)
+                self.assertEqual(db.read_bytes(), original)
+            try:
+                symbolic = Path(directory) / "symbolic.sqlite"
+                symbolic.symlink_to(db)
+            except OSError:
+                pass
+            else:
+                self.assertEqual(self.invoke("--db", db, "sample", "-o", symbolic), 2)
+                self.assertEqual(db.read_bytes(), original)
+
+    def test_failed_publish_leaves_no_partial_output(self):
+        from tracetrellis.outputs import write_bytes
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "copy.json"
+            with patch("tracetrellis.outputs.os.link", side_effect=OSError("synthetic publish failure")):
+                with self.assertRaises(OSError):
+                    write_bytes(target, b"complete payload")
+            self.assertFalse(target.exists())
+            self.assertEqual(list(Path(directory).iterdir()), [])

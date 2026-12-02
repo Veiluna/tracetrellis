@@ -1,0 +1,53 @@
+import argparse
+import json
+import sqlite3
+import sys
+from importlib.resources import files
+
+from . import __version__
+from .errors import TraceError
+from .importer import load_file
+from .store import Store
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="tracetrellis", description="A local trace notebook")
+    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument("--db", default="tracetrellis.sqlite")
+    commands = parser.add_subparsers(dest="command", required=True)
+    imp = commands.add_parser("import", help="Import native trace JSON")
+    imp.add_argument("file")
+    imp.add_argument("--run", default="default", help="Run identifier for OTLP files")
+    commands.add_parser("list", help="List persisted spans as JSON")
+    sample = commands.add_parser("sample", help="Write bundled synthetic sample")
+    sample.add_argument("-o", "--output", required=True)
+    return parser
+
+
+def execute(args):
+    from .outputs import check_output, write_bytes
+    if getattr(args, "output", None) is not None:
+        check_output(args.output, (args.db,))
+    if args.command == "sample":
+        write_bytes(args.output, files("tracetrellis").joinpath("samples/demo.json").read_bytes())
+        return {"output": args.output}
+    store = Store(args.db)
+    try:
+        if args.command == "import":
+            return store.add(load_file(args.file, args.run))
+        if args.command == "list":
+            return store.spans()
+    finally:
+        store.close()
+
+
+def main(argv=None):
+    try:
+        args = build_parser().parse_args(argv)
+        result = execute(args)
+        if result is not None:
+            print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    except (TraceError, OSError, sqlite3.Error, ValueError, TypeError, RecursionError) as error:
+        print("tracetrellis: " + str(error), file=sys.stderr)
+        return 2
