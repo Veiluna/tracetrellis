@@ -54,6 +54,48 @@ def create_server(database, port=8765):
                 return False
             return True
 
+        def do_POST(self):
+            if not self.boundary():
+                return
+            expected_origin = "http://127.0.0.1:" + str(self.server.server_port)
+            if self.headers.get("Origin") != expected_origin or not secrets.compare_digest(self.headers.get("X-TraceTrellis-Token", ""), self.server.token):
+                self.send(403, {"error": "Same-origin token required"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "-1"))
+                if self.headers.get("Transfer-Encoding") or not 0 <= length <= MAX_BODY:
+                    self.send(413, {"error": "Request body limit is 8 MiB"})
+                    return
+                if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+                    self.send(415, {"error": "Expected application/json"})
+                    return
+                self.connection.settimeout(5)
+                body = json.loads(self.rfile.read(length))
+                if not isinstance(body, dict):
+                    raise TraceError("Expected object body")
+                import hashlib
+
+                from .importer import parse_document
+                from .model import canonical
+                document = json.loads(body["document_text"]) if "document_text" in body else body.get("document")
+                spans = parse_document(document, body.get("run_id", "default"))
+                digest = hashlib.sha256(canonical(spans).encode("utf-8")).hexdigest()
+                if self.path == "/api/preview":
+                    self.send(200, {"spans": len(spans), "runs": sorted({s["run_id"] for s in spans}), "digest": digest})
+                elif self.path == "/api/import":
+                    if body.get("digest") != digest:
+                        raise TraceError("Preview changed; preview this file again")
+                    store = Store(database)
+                    try:
+                        result = store.add(spans)
+                    finally:
+                        store.close()
+                    self.send(200, result)
+                else:
+                    self.send(404, {"error": "Not found"})
+            except (TraceError, ValueError, TypeError, OSError, RecursionError) as error:
+                self.send(400, {"error": str(error)})
+
         def do_GET(self):
             if not self.boundary():
                 return

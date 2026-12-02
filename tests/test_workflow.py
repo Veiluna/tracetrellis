@@ -139,3 +139,38 @@ class ServerTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 server.server_close()
+
+
+class BrowserImportTests(unittest.TestCase):
+    def test_preview_commit_and_csrf(self):
+        import threading
+        import urllib.request
+        import urllib.error
+        from tracetrellis.server import create_server
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "data.sqlite"
+            server = create_server(path, 0)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            url = "http://127.0.0.1:" + str(server.server_port)
+            def post(endpoint, body, token=True):
+                headers = {"Content-Type": "application/json", "Origin": url}
+                if token:
+                    headers["X-TraceTrellis-Token"] = server.token
+                request = urllib.request.Request(url + endpoint, json.dumps(body).encode(), headers)
+                return json.load(urllib.request.urlopen(request))
+            try:
+                body = {"document_text": json.dumps(native(make_span(start_ns=1700000000000000001, end_ns=1700000000000000009))), "run_id": "browser"}
+                preview = post("/api/preview", body)
+                self.assertEqual(preview["spans"], 1)
+                store = Store(path)
+                self.assertEqual(store.spans(), [])
+                store.close()
+                with self.assertRaises(urllib.error.HTTPError):
+                    post("/api/import", {**body, "digest": preview["digest"]}, False)
+                self.assertEqual(post("/api/import", {**body, "digest": preview["digest"]})["inserted"], 1)
+                self.assertEqual(post("/api/import", {**body, "digest": preview["digest"]})["unchanged"], 1)
+                with self.assertRaises(urllib.error.HTTPError):
+                    post("/api/import", {**body, "digest": "changed"})
+            finally:
+                server.shutdown()
+                server.server_close()

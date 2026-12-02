@@ -1,6 +1,6 @@
-# v0.9.0 — A local working surface
+# v0.10.0 — Preview before the write
 
-The loopback workbench lists persisted spans, opens attributes and event details, and safely displays untrusted span text.
+Browser-selected local JSON is validated without writes, then confirmed through the same all-or-nothing importer using a preview digest and same-origin token.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 
