@@ -21,6 +21,8 @@ def build_parser():
     commands.add_parser("list", help="List persisted spans as JSON")
     sample = commands.add_parser("sample", help="Write bundled synthetic sample")
     sample.add_argument("-o", "--output", required=True)
+    tree = commands.add_parser("tree", help="Parent forest and orphan/cycle diagnostics")
+    tree.add_argument("--run")
     return parser
 
 
@@ -37,6 +39,9 @@ def execute(args):
             return store.add(load_file(args.file, args.run))
         if args.command == "list":
             return store.spans()
+        if args.command == "tree":
+            from .graph import forest
+            return forest([s for s in store.spans() if not args.run or s["run_id"] == args.run])
     finally:
         store.close()
 

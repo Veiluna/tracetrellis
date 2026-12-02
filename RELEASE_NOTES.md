@@ -1,6 +1,6 @@
-# v0.3.0 — OTLP files at the boundary
+# v0.4.0 — Follow every parent
 
-Read the documented OTLP/JSON resourceSpans/scopeSpans trace subset, retaining original metadata and integer nanoseconds.
+Reconstruct parent relationships regardless of import order, with explicit orphan and cycle diagnostics.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

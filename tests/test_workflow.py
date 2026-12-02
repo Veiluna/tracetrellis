@@ -60,3 +60,14 @@ class OtlpTests(unittest.TestCase):
         source["resourceSpans"][0]["scopeSpans"][0]["spans"][0]["spanId"] = "wrong"
         with self.assertRaises(TraceError):
             parse_document(source)
+
+
+class GraphTests(unittest.TestCase):
+    def test_unordered_orphan_cycle(self):
+        from tracetrellis.graph import forest
+        data = [make_span("child", parent_id="root"), make_span("root"), make_span("orphan", parent_id="missing"), make_span("x", parent_id="y"), make_span("y", parent_id="x")]
+        result = forest(data)
+        self.assertEqual(next(n for n in result["nodes"] if n["span_id"] == "child")["depth"], 1)
+        self.assertEqual(len(result["orphans"]), 1)
+        self.assertEqual(len(result["cycles"]), 1)
+        self.assertEqual(result, forest(list(reversed(data))))
