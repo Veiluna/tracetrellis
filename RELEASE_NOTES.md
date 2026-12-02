@@ -1,6 +1,6 @@
-# v0.11.0 — Concurrency on one axis
+# v0.12.0 — Compare observed work
 
-A shared-axis waterfall positions concurrent spans from timestamps; missing endpoint spans are visibly unknown rather than drawn as zero-duration work.
+Aggregate two runs by service and operation, showing counts, known/unknown durations and explicit absent groups in CLI and browser.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

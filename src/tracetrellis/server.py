@@ -19,7 +19,7 @@ MAX_BODY = 8 * 1024 * 1024
 def wire(value):
     # JavaScript receives nanosecond strings, preserving all 64 bits.
     if isinstance(value, dict):
-        return {k: str(v) if k in {"start_ns", "end_ns", "at_ns", "duration_ns"} and isinstance(v, int) else wire(v) for k, v in value.items()}
+        return {k: str(v) if k in {"start_ns", "end_ns", "at_ns", "duration_ns", "total_duration_ns", "duration_delta_ns"} and isinstance(v, int) else wire(v) for k, v in value.items()}
     if isinstance(value, list):
         return [wire(v) for v in value]
     return str(value) if isinstance(value, int) and abs(value) > 9007199254740991 else value
@@ -114,6 +114,9 @@ def create_server(database, port=8765):
                 elif url.path == "/api/spans":
                     selected = select(spans, **{k: query.get(k) or None for k in ("run", "service", "status", "min_ms")})
                     self.send(200, {"spans": [{**s, "duration_ns": duration_ns(s), **inspect_span(s)} for s in selected], "diagnostics": visible_diagnostics(spans, selected), "waterfall": __import__("tracetrellis.waterfall", fromlist=["waterfall"]).waterfall(selected)})
+                elif url.path == "/api/compare":
+                    from .compare import compare
+                    self.send(200, compare(spans, query.get("before"), query.get("after")))
                 elif url.path == "/api/span":
                     found = next((s for s in spans if all(s[k] == query.get(k) for k in ("run_id", "trace_id", "span_id"))), None)
                     if found is None:

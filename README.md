@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.11.0 — Concurrency on one axis**
+**v0.12.0 — Compare observed work**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.11.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.12.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -22,6 +22,7 @@ python tracetrellis.pyz --db demo.sqlite timeline --run baseline
 python tracetrellis.pyz --db demo.sqlite list --service model --status ok --min-ms 5
 python tracetrellis.pyz --db demo.sqlite export -o copy.json
 python tracetrellis.pyz --db demo.sqlite serve --port 8765
+python tracetrellis.pyz --db demo.sqlite compare baseline candidate
 ```
 
 ## 中文上手
@@ -64,6 +65,7 @@ Open `http://127.0.0.1:8765`. The service binds only to loopback, rejects other 
 - [v0.9.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.9.0/tracetrellis.pyz)
 - [v0.10.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.10.0/tracetrellis.pyz)
 - [v0.11.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.11.0/tracetrellis.pyz)
+- [v0.12.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.12.0/tracetrellis.pyz)
 
 ## Safe output files
 

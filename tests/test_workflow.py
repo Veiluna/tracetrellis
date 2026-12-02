@@ -185,3 +185,17 @@ class WaterfallTests(unittest.TestCase):
         self.assertEqual(rows["b"]["offset_pct"], 30)
         self.assertEqual(rows["a"]["width_pct"], 60)
         self.assertIsNone(rows["unknown"]["width_pct"])
+
+
+class CompareTests(unittest.TestCase):
+    def test_service_operation_group_union(self):
+        from tracetrellis.compare import compare
+        data = [make_span("a", run_id="before"), make_span("b", run_id="after", end_ns=50), make_span("c", run_id="after", name="extra", end_ns=None)]
+        result = compare(data, "before", "after")
+        row = next(r for r in result["groups"] if r["name"] == "request")
+        self.assertEqual(row["duration_delta_ns"], 20)
+        extra = next(r for r in result["groups"] if r["name"] == "extra")
+        self.assertIsNone(extra["before"])
+        self.assertEqual(extra["after"]["unknown"], 1)
+        with self.assertRaises(TraceError):
+            compare(data, "absent", "after")

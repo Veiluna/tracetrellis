@@ -34,6 +34,9 @@ def build_parser():
     export.add_argument("--run")
     web = commands.add_parser("serve", help="Open a loopback-only browser workbench")
     web.add_argument("--port", type=int, default=8765)
+    compare = commands.add_parser("compare", help="Aggregate two runs by service and operation")
+    compare.add_argument("before")
+    compare.add_argument("after")
     return parser
 
 
@@ -67,6 +70,9 @@ def execute(args):
             from .server import serve
             serve(args.db, args.port)
             return None
+        if args.command == "compare":
+            from .compare import compare
+            return compare(store.spans(), args.before, args.after)
     finally:
         store.close()
 

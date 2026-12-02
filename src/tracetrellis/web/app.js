@@ -48,5 +48,16 @@ async function commitImport(){if(!pendingImport)return;
         const result = await post("/api/import", body);
         if (generation === previewGeneration) $("import-preview").textContent = result.inserted+" inserted / "+result.unchanged+" unchanged";
         config=await api("/api/config");const value=$("run").value;$("run").replaceChildren(node("option","All runs"));$("run").firstChild.value="";for(const run of config.runs){const o=node("option",run);o.value=run;$("run").append(o);}$("run").value=value;for(const id of ["before","after"]){if($(id)){$(id).replaceChildren();for(const run of config.runs){const o=node("option",run);o.value=run;$(id).append(o);}}}if($("after")&&config.runs.length>1)$("after").selectedIndex=1;await refresh();}catch(e){$("message").textContent=e.message;}}
-async function init(){try{config=await api("/api/config");for(const run of config.runs){const option=node("option",run);option.value=run;$("run").append(option);}$("preview").addEventListener("click",previewImport);$("confirm-import").addEventListener("click",commitImport);$("import-file").addEventListener("change",invalidatePreview);$("import-run").addEventListener("input",invalidatePreview);$("refresh").addEventListener("click",refresh);await refresh();}catch(e){$("message").textContent=e.message;}}
+function groupTotal(group) {
+    const cell = node("td");
+    if (group) {
+        cell.append(node("div", ms(group.total_duration_ns)),
+                    node("small", group.known + " known / " + group.unknown + " unknown / " + group.count + " total"));
+    } else {
+        cell.textContent = "absent";
+    }
+    return cell;
+}
+async function compareRuns(){try{const data=await api("/api/compare?"+new URLSearchParams({before:$("before").value,after:$("after").value}));const table=node("table",undefined,"compare-table");const header=node("tr");for(const t of ["SERVICE / OPERATION","BASELINE TOTAL","CANDIDATE TOTAL","DELTA"]){header.append(node("th",t));}table.append(header);for(const r of data.groups){const row=node("tr");row.append(node("td",r.service+" / "+r.name),groupTotal(r.before),groupTotal(r.after));const delta=node("td",r.duration_delta_ns===null?"unknown":ms(r.duration_delta_ns),r.duration_delta_ns>0?"positive":"negative");row.append(delta);table.append(row);}$("comparison").replaceChildren(table);}catch(e){$("message").textContent=e.message;}}
+async function init(){try{config=await api("/api/config");for(const run of config.runs){for(const id of ["before","after"]){const o=node("option",run);o.value=run;$(id).append(o);}const option=node("option",run);option.value=run;$("run").append(option);}$("compare").addEventListener("click",compareRuns);if(config.runs.length>1)$("after").selectedIndex=1;$("preview").addEventListener("click",previewImport);$("confirm-import").addEventListener("click",commitImport);$("import-file").addEventListener("change",invalidatePreview);$("import-run").addEventListener("input",invalidatePreview);$("refresh").addEventListener("click",refresh);await refresh();}catch(e){$("message").textContent=e.message;}}
 init();
