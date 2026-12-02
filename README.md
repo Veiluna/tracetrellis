@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.6.0 — Failure evidence stays explicit**
+**v0.7.0 — Narrow an investigation**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.6.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.7.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -19,6 +19,7 @@ The sample has two synthetic runs, concurrent child spans and a deliberately mis
 ```sh
 python tracetrellis.pyz --db demo.sqlite tree --run baseline
 python tracetrellis.pyz --db demo.sqlite timeline --run baseline
+python tracetrellis.pyz --db demo.sqlite list --service model --status ok --min-ms 5
 ```
 
 ## 中文上手
@@ -52,6 +53,7 @@ Accepts OTLP/JSON files containing `resourceSpans[].scopeSpans[].spans[]`, lower
 - [v0.4.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.4.0/tracetrellis.pyz)
 - [v0.5.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.5.0/tracetrellis.pyz)
 - [v0.6.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.6.0/tracetrellis.pyz)
+- [v0.7.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.7.0/tracetrellis.pyz)
 
 ## Safe output files
 

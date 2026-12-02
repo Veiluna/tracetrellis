@@ -91,3 +91,12 @@ class StatusTests(unittest.TestCase):
         result = inspect_span(make_span(status="ok", events=[{"name": "exception"}]))
         self.assertEqual(result, {"status": "ok", "failed": False, "exception_events": 1})
         self.assertTrue(inspect_span(make_span(status="error"))["failed"])
+
+
+class QueryTests(unittest.TestCase):
+    def test_composed_filters_exclude_unknown_duration(self):
+        from tracetrellis.query import select
+        data = [make_span("a", end_ns=10000010, status="ok"), make_span("b", end_ns=None, status="ok"), make_span("c", service="worker", end_ns=10000010, status="ok")]
+        self.assertEqual([s["span_id"] for s in select(data, service="api", status="ok", min_ms="10")], ["a"])
+        with self.assertRaises(TraceError):
+            select(data, min_ms="NaN")

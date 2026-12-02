@@ -18,7 +18,7 @@ def build_parser():
     imp = commands.add_parser("import", help="Import native trace JSON")
     imp.add_argument("file")
     imp.add_argument("--run", default="default", help="Run identifier for OTLP files")
-    commands.add_parser("list", help="List persisted spans as JSON")
+    listing = commands.add_parser("list", help="List persisted spans as JSON")
     sample = commands.add_parser("sample", help="Write bundled synthetic sample")
     sample.add_argument("-o", "--output", required=True)
     tree = commands.add_parser("tree", help="Parent forest and orphan/cycle diagnostics")
@@ -27,6 +27,8 @@ def build_parser():
     events.add_argument("--run")
     health = commands.add_parser("health", help="Status and exception evidence")
     health.add_argument("--run")
+    for flag in ("run", "service", "status", "min-ms"):
+        listing.add_argument("--" + flag)
     return parser
 
 
@@ -42,7 +44,8 @@ def execute(args):
         if args.command == "import":
             return store.add(load_file(args.file, args.run))
         if args.command == "list":
-            return store.spans()
+            from .query import select
+            return select(store.spans(), run=args.run, service=args.service, status=args.status, min_ms=args.min_ms)
         if args.command == "tree":
             from .graph import forest
             return forest([s for s in store.spans() if not args.run or s["run_id"] == args.run])

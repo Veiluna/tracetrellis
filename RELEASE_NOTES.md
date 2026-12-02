@@ -1,6 +1,6 @@
-# v0.6.0 — Failure evidence stays explicit
+# v0.7.0 — Narrow an investigation
 
-Classify error, ok, unset and unknown status independently from exception events; missing evidence never implies success.
+Combine run, service, explicit status and minimum-duration filters; incomplete durations are excluded only when a threshold requires them.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 
