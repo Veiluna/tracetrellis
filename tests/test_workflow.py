@@ -232,3 +232,20 @@ class SelfTimeTests(unittest.TestCase):
         self.assertIsNone(row["self_ns"])
         self.assertEqual(row["self_upper_bound_ns"], 20)
         self.assertEqual(row["unknown_children"], 1)
+
+
+class SavedQueryTests(unittest.TestCase):
+    def test_reopen_and_rerun_current_data(self):
+        from tracetrellis.saved import save_query, run_query, list_queries
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "trace.sqlite"
+            store = Store(path)
+            save_query(store, "slow", {"service": "api", "min_ms": "1"})
+            store.close()
+            store = Store(path)
+            store.add([make_span("a", end_ns=2000010)])
+            self.assertEqual(len(run_query(store, "slow")), 1)
+            store.add([make_span("b", end_ns=3000010)])
+            self.assertEqual(len(run_query(store, "slow")), 2)
+            self.assertEqual(list_queries(store)["slow"]["min_ms"], "1")
+            store.close()

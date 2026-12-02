@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.15.0 — Account for overlapping children**
+**v0.16.0 — Leave an investigation ready**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.15.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.16.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -26,6 +26,8 @@ python tracetrellis.pyz --db demo.sqlite compare baseline candidate
 python tracetrellis.pyz --db demo.sqlite stats --run baseline
 python tracetrellis.pyz --db demo.sqlite tokens --run baseline
 python tracetrellis.pyz --db demo.sqlite self-time --run baseline
+python tracetrellis.pyz --db demo.sqlite query save slow --service model --min-ms 5
+python tracetrellis.pyz --db demo.sqlite query run slow
 ```
 
 ## 中文上手
@@ -78,6 +80,7 @@ Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_toke
 - [v0.13.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.13.0/tracetrellis.pyz)
 - [v0.14.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.14.0/tracetrellis.pyz)
 - [v0.15.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.15.0/tracetrellis.pyz)
+- [v0.16.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.16.0/tracetrellis.pyz)
 
 ## Safe output files
 

@@ -43,6 +43,15 @@ def build_parser():
     tokens.add_argument("--run")
     exclusive = commands.add_parser("self-time", help="Exclusive duration from clipped child interval unions")
     exclusive.add_argument("--run")
+    query = commands.add_parser("query", help="Save and rerun named SQLite queries")
+    queries = query.add_subparsers(dest="query_command", required=True)
+    save = queries.add_parser("save")
+    save.add_argument("name")
+    for flag in ("run", "service", "status", "min-ms"):
+        save.add_argument("--" + flag)
+    rerun = queries.add_parser("run")
+    rerun.add_argument("name")
+    queries.add_parser("list")
     return parser
 
 
@@ -88,6 +97,13 @@ def execute(args):
         if args.command == "self-time":
             from .selftime import self_times
             return self_times([s for s in store.spans() if not args.run or s["run_id"] == args.run])
+        if args.command == "query":
+            from .saved import list_queries, run_query, save_query
+            if args.query_command == "save":
+                return save_query(store, args.name, {"run": args.run, "service": args.service, "status": args.status, "min_ms": args.min_ms})
+            if args.query_command == "run":
+                return run_query(store, args.name)
+            return list_queries(store)
     finally:
         store.close()
 
