@@ -6,6 +6,9 @@ from .model import native_document
 
 
 def parse_document(document, run_id="default"):
+    if isinstance(document, dict) and "resourceSpans" in document:
+        from .otlp import decode
+        return decode(document, run_id)
     return native_document(document)
 
 

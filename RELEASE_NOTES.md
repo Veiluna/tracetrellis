@@ -1,6 +1,6 @@
-# v0.2.0 — Import once, inspect again
+# v0.3.0 — OTLP files at the boundary
 
-Exact repeats are idempotent. Conflicting IDs roll back the entire batch, including new spans earlier in the batch.
+Read the documented OTLP/JSON resourceSpans/scopeSpans trace subset, retaining original metadata and integer nanoseconds.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.2.0 — Import once, inspect again**
+**v0.3.0 — OTLP files at the boundary**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.2.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.3.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -35,10 +35,15 @@ Tests load `src` themselves. The zipapp builder uses sorted paths, stored ZIP en
 
 Source is split into dedicated modules, with responsibilities growing as features arrive. Each release adds one working behavior; earlier tags do not contain later features.
 
+## OTLP JSON scope
+
+Accepts OTLP/JSON files containing `resourceSpans[].scopeSpans[].spans[]`, lowercase/case-insensitive hex IDs, decimal-string nanoseconds, resource `service.name`, span attributes, events and status codes 0/1/2. Uses `--run NAME` for an OTLP import. AnyValue supports strings, booleans, int64 integers, finite numeric doubles, tagged bytesValue text, arrays and kvlist. Non-finite double strings are outside this file subset. This is a file reader, not an OTLP receiver: no protobuf, gzip, network ingestion, metrics, logs, links analysis or schema URL migration. Original OTLP span/resource/scope fields are retained inside native span `otlp` metadata. [Official JSON mapping](https://opentelemetry.io/docs/specs/otlp/#json-protobuf-encoding), [trace schema](https://github.com/open-telemetry/opentelemetry-proto/blob/main/opentelemetry/proto/trace/v1/trace.proto).
+
 ## Release downloads
 
 - [v0.1.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz)
 - [v0.2.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.2.0/tracetrellis.pyz)
+- [v0.3.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.3.0/tracetrellis.pyz)
 
 ## Safe output files
 

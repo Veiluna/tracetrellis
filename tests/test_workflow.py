@@ -46,3 +46,17 @@ class TransactionTests(unittest.TestCase):
             store.add([make_span("new"), make_span(name="conflict")])
         self.assertEqual(store.spans(), [make_span()])
         store.close()
+
+
+class OtlpTests(unittest.TestCase):
+    def test_resource_scope_and_nanoseconds(self):
+        source = {"resourceSpans": [{"resource": {"attributes": [{"key": "service.name", "value": {"stringValue": "model"}}]}, "scopeSpans": [{"scope": {"name": "test"}, "spans": [{"traceId": "a" * 32, "spanId": "b" * 16, "name": "complete", "startTimeUnixNano": "1700000000000000001", "endTimeUnixNano": "1700000000000000010", "status": {"code": 2}, "events": [{"name": "exception", "timeUnixNano": "1700000000000000002", "attributes": [{"key": "exception.type", "value": {"stringValue": "Timeout"}}]}]}]}]}]}
+        span = parse_document(source, "otlp-run")[0]
+        self.assertEqual(span["service"], "model")
+        self.assertEqual(span["end_ns"] - span["start_ns"], 9)
+        self.assertEqual(span["status"], "error")
+        self.assertEqual(span["events"][0]["at_ns"], 1700000000000000002)
+        self.assertEqual(span["otlp"]["span"]["traceId"], "a" * 32)
+        source["resourceSpans"][0]["scopeSpans"][0]["spans"][0]["spanId"] = "wrong"
+        with self.assertRaises(TraceError):
+            parse_document(source)
