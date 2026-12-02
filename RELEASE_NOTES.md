@@ -1,6 +1,6 @@
-# v0.10.0 — Preview before the write
+# v0.11.0 — Concurrency on one axis
 
-Browser-selected local JSON is validated without writes, then confirmed through the same all-or-nothing importer using a preview digest and same-origin token.
+A shared-axis waterfall positions concurrent spans from timestamps; missing endpoint spans are visibly unknown rather than drawn as zero-duration work.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

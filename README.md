@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.10.0 — Preview before the write**
+**v0.11.0 — Concurrency on one axis**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.10.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.11.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -63,6 +63,7 @@ Open `http://127.0.0.1:8765`. The service binds only to loopback, rejects other 
 - [v0.8.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.8.0/tracetrellis.pyz)
 - [v0.9.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.9.0/tracetrellis.pyz)
 - [v0.10.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.10.0/tracetrellis.pyz)
+- [v0.11.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.11.0/tracetrellis.pyz)
 
 ## Safe output files
 

@@ -39,7 +39,7 @@ def create_server(database, port=8765):
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
             self.end_headers()
             self.wfile.write(data)
 
@@ -113,7 +113,7 @@ def create_server(database, port=8765):
                     self.send(200, {"runs": sorted({s["run_id"] for s in spans}), "token": self.server.token})
                 elif url.path == "/api/spans":
                     selected = select(spans, **{k: query.get(k) or None for k in ("run", "service", "status", "min_ms")})
-                    self.send(200, {"spans": [{**s, "duration_ns": duration_ns(s), **inspect_span(s)} for s in selected], "diagnostics": visible_diagnostics(spans, selected)})
+                    self.send(200, {"spans": [{**s, "duration_ns": duration_ns(s), **inspect_span(s)} for s in selected], "diagnostics": visible_diagnostics(spans, selected), "waterfall": __import__("tracetrellis.waterfall", fromlist=["waterfall"]).waterfall(selected)})
                 elif url.path == "/api/span":
                     found = next((s for s in spans if all(s[k] == query.get(k) for k in ("run_id", "trace_id", "span_id"))), None)
                     if found is None:

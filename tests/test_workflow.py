@@ -174,3 +174,14 @@ class BrowserImportTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 server.server_close()
+
+
+class WaterfallTests(unittest.TestCase):
+    def test_concurrent_offsets_and_unknown(self):
+        from tracetrellis.waterfall import waterfall
+        result = waterfall([make_span("root", start_ns=100, end_ns=200), make_span("a", start_ns=120, end_ns=180), make_span("b", start_ns=130, end_ns=190), make_span("unknown", start_ns=None)])
+        rows = {r["span_id"]: r for r in result["rows"]}
+        self.assertEqual(rows["a"]["offset_pct"], 20)
+        self.assertEqual(rows["b"]["offset_pct"], 30)
+        self.assertEqual(rows["a"]["width_pct"], 60)
+        self.assertIsNone(rows["unknown"]["width_pct"])
