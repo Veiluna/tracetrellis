@@ -1,6 +1,6 @@
-# v0.14.0 — Usage without guesses
+# v0.15.0 — Account for overlapping children
 
-Read reported input/output token attributes, distinguish complete pairs from partial and unknown spans, and disclose invalid fields.
+Exclusive duration subtracts a clipped union of child intervals. Unknown child endpoints keep exact self-time unknown and expose a measured upper bound.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

@@ -19,7 +19,7 @@ MAX_BODY = 8 * 1024 * 1024
 def wire(value):
     # JavaScript receives nanosecond strings, preserving all 64 bits.
     if isinstance(value, dict):
-        return {k: str(v) if k in {"start_ns", "end_ns", "at_ns", "duration_ns", "total_duration_ns", "duration_delta_ns", "p50_ns", "p95_ns"} and isinstance(v, int) else wire(v) for k, v in value.items()}
+        return {k: str(v) if k in {"start_ns", "end_ns", "at_ns", "duration_ns", "total_duration_ns", "duration_delta_ns", "p50_ns", "p95_ns", "covered_child_ns", "self_ns", "self_upper_bound_ns"} and isinstance(v, int) else wire(v) for k, v in value.items()}
     if isinstance(value, list):
         return [wire(v) for v in value]
     return str(value) if isinstance(value, int) and abs(value) > 9007199254740991 else value
@@ -122,7 +122,7 @@ def create_server(database, port=8765):
                     if found is None:
                         self.send(404, {"error": "Span not found"})
                     else:
-                        self.send(200, {"span": found, "health": inspect_span(found), "timeline": timeline([found])})
+                        self.send(200, {"span": found, "health": inspect_span(found), "timeline": timeline([found]), "self_time": next(r for r in __import__("tracetrellis.selftime", fromlist=["self_times"]).self_times(spans) if all(r[k] == found[k] for k in ("run_id", "trace_id", "span_id")))})
                 else:
                     self.send(404, {"error": "Not found"})
             except (TraceError, ValueError, TypeError) as error:

@@ -41,6 +41,8 @@ def build_parser():
     stats.add_argument("--run")
     tokens = commands.add_parser("tokens", help="Reported, partial and unknown LLM usage")
     tokens.add_argument("--run")
+    exclusive = commands.add_parser("self-time", help="Exclusive duration from clipped child interval unions")
+    exclusive.add_argument("--run")
     return parser
 
 
@@ -83,6 +85,9 @@ def execute(args):
         if args.command == "tokens":
             from .tokens import token_usage
             return token_usage([s for s in store.spans() if not args.run or s["run_id"] == args.run])
+        if args.command == "self-time":
+            from .selftime import self_times
+            return self_times([s for s in store.spans() if not args.run or s["run_id"] == args.run])
     finally:
         store.close()
 

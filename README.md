@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.14.0 — Usage without guesses**
+**v0.15.0 — Account for overlapping children**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.14.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.15.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -25,6 +25,7 @@ python tracetrellis.pyz --db demo.sqlite serve --port 8765
 python tracetrellis.pyz --db demo.sqlite compare baseline candidate
 python tracetrellis.pyz --db demo.sqlite stats --run baseline
 python tracetrellis.pyz --db demo.sqlite tokens --run baseline
+python tracetrellis.pyz --db demo.sqlite self-time --run baseline
 ```
 
 ## 中文上手
@@ -76,9 +77,12 @@ Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_toke
 - [v0.12.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.12.0/tracetrellis.pyz)
 - [v0.13.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.13.0/tracetrellis.pyz)
 - [v0.14.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.14.0/tracetrellis.pyz)
+- [v0.15.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.15.0/tracetrellis.pyz)
 
 ## Safe output files
 
 File-producing commands require a new output path. They reject existing files, hard links, symbolic links, the selected database and its `-wal`, `-shm` and `-journal` sidecars. Complete bytes are flushed to a temporary file and published with an exclusive hard link; a failed write leaves existing files untouched. The destination filesystem must support same-directory hard links. Choose a fresh filename for each export.
 
 Graph diagnostics use the complete stored run/trace graph, even when the list is filtered. Hidden existing parents do not become orphans.
+
+Cyclic parent ancestry makes self-time and its upper bound unknown; the result includes `cyclic_ancestry`.

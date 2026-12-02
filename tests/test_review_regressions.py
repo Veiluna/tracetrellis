@@ -101,3 +101,12 @@ class FilterGraphTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 server.server_close()
+
+
+class CycleSelfTimeTests(unittest.TestCase):
+    def test_cycle_has_no_exact_self_time(self):
+        from tracetrellis.selftime import self_times
+        rows = self_times([sample("self", parent_id="self"), sample("x", parent_id="y"), sample("y", parent_id="x")])
+        self.assertTrue(all(row["self_ns"] is None for row in rows))
+        self.assertTrue(all(row["self_upper_bound_ns"] is None for row in rows))
+        self.assertTrue(all("cyclic_ancestry" in row["diagnostics"] for row in rows))

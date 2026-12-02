@@ -218,3 +218,17 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(result["reported_input_tokens"], 18)
         self.assertEqual(result["reported_output_tokens"], 3)
         self.assertEqual(result["invalid_fields"], 1)
+
+
+class SelfTimeTests(unittest.TestCase):
+    def test_union_clip_and_unknown_child(self):
+        from tracetrellis.selftime import self_times
+        spans = [make_span("p", start_ns=100, end_ns=200), make_span("a", parent_id="p", start_ns=80, end_ns=150), make_span("b", parent_id="p", start_ns=130, end_ns=170), make_span("c", parent_id="p", start_ns=190, end_ns=220)]
+        row = next(r for r in self_times(spans) if r["span_id"] == "p")
+        self.assertEqual(row["covered_child_ns"], 80)
+        self.assertEqual(row["self_ns"], 20)
+        spans.append(make_span("u", parent_id="p", start_ns=None))
+        row = next(r for r in self_times(spans) if r["span_id"] == "p")
+        self.assertIsNone(row["self_ns"])
+        self.assertEqual(row["self_upper_bound_ns"], 20)
+        self.assertEqual(row["unknown_children"], 1)
