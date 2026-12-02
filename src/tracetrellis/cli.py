@@ -23,6 +23,8 @@ def build_parser():
     sample.add_argument("-o", "--output", required=True)
     tree = commands.add_parser("tree", help="Parent forest and orphan/cycle diagnostics")
     tree.add_argument("--run")
+    events = commands.add_parser("timeline", help="Events in stable nanosecond order")
+    events.add_argument("--run")
     return parser
 
 
@@ -42,6 +44,9 @@ def execute(args):
         if args.command == "tree":
             from .graph import forest
             return forest([s for s in store.spans() if not args.run or s["run_id"] == args.run])
+        if args.command == "timeline":
+            from .timeline import timeline
+            return timeline([s for s in store.spans() if not args.run or s["run_id"] == args.run])
     finally:
         store.close()
 

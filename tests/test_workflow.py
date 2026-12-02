@@ -71,3 +71,13 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(len(result["orphans"]), 1)
         self.assertEqual(len(result["cycles"]), 1)
         self.assertEqual(result, forest(list(reversed(data))))
+
+
+class TimelineTests(unittest.TestCase):
+    def test_nanosecond_stable_order_and_unknown(self):
+        from tracetrellis.timeline import timeline
+        events = [{"name": "first", "at_ns": 9007199254740993}, {"name": "second", "at_ns": 9007199254740993}, {"name": "unknown"}]
+        result = timeline([make_span("b", events=events), make_span("a", events=[events[0]])])
+        self.assertEqual([e["name"] for e in result], ["first", "first", "second", "unknown"])
+        self.assertEqual([e["span_id"] for e in result[:2]], ["a", "b"])
+        self.assertEqual(result[0]["at_ns"], 9007199254740993)

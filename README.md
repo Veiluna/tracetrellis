@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.4.0 — Follow every parent**
+**v0.5.0 — Events keep their order**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.4.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.5.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -18,6 +18,7 @@ The sample has two synthetic runs, concurrent child spans and a deliberately mis
 
 ```sh
 python tracetrellis.pyz --db demo.sqlite tree --run baseline
+python tracetrellis.pyz --db demo.sqlite timeline --run baseline
 ```
 
 ## 中文上手
@@ -49,6 +50,7 @@ Accepts OTLP/JSON files containing `resourceSpans[].scopeSpans[].spans[]`, lower
 - [v0.2.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.2.0/tracetrellis.pyz)
 - [v0.3.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.3.0/tracetrellis.pyz)
 - [v0.4.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.4.0/tracetrellis.pyz)
+- [v0.5.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.5.0/tracetrellis.pyz)
 
 ## Safe output files
 

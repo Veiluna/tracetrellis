@@ -1,6 +1,6 @@
-# v0.4.0 — Follow every parent
+# v0.5.0 — Events keep their order
 
-Reconstruct parent relationships regardless of import order, with explicit orphan and cycle diagnostics.
+Nanosecond event ordering uses deterministic span keys and original event indices to break ties; missing timestamps stay unknown.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 
