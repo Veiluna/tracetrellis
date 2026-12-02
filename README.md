@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.17.0 — Make a scoped sharing copy**
+**v0.18.0 — Keep an offline comparison**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.17.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.18.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -29,6 +29,7 @@ python tracetrellis.pyz --db demo.sqlite self-time --run baseline
 python tracetrellis.pyz --db demo.sqlite query save slow --service model --min-ms 5
 python tracetrellis.pyz --db demo.sqlite query run slow
 python tracetrellis.pyz --db demo.sqlite redact -o redacted.json --key user.email
+python tracetrellis.pyz --db demo.sqlite report baseline candidate -o comparison.html
 ```
 
 ## 中文上手
@@ -87,6 +88,7 @@ Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_toke
 - [v0.15.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.15.0/tracetrellis.pyz)
 - [v0.16.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.16.0/tracetrellis.pyz)
 - [v0.17.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.17.0/tracetrellis.pyz)
+- [v0.18.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.18.0/tracetrellis.pyz)
 
 ## Safe output files
 

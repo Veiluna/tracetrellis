@@ -1,6 +1,6 @@
-# v0.17.0 — Make a scoped sharing copy
+# v0.18.0 — Keep an offline comparison
 
-Redact selected attribute keys in native attributes, events and retained OTLP metadata, plus documented free-text names/messages, without changing stored spans.
+Export a standalone, scriptless HTML comparison with escaped trace text, known/unknown counts and nearest-rank percentile context.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

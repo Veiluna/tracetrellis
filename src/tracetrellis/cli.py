@@ -56,6 +56,10 @@ def build_parser():
     redact.add_argument("-o", "--output", required=True)
     redact.add_argument("--key", action="append", required=True, help="Exact attribute key; repeat to select more")
     redact.add_argument("--run")
+    report = commands.add_parser("report", help="Write a standalone offline HTML comparison")
+    report.add_argument("before")
+    report.add_argument("after")
+    report.add_argument("-o", "--output", required=True)
     return parser
 
 
@@ -113,6 +117,9 @@ def execute(args):
             from .redaction import redact
             spans = [s for s in store.spans() if not args.run or s["run_id"] == args.run]
             return write_native(args.output, redact(spans, args.key))
+        if args.command == "report":
+            from .report import write_report
+            return write_report(args.output, store.spans(), args.before, args.after)
     finally:
         store.close()
 

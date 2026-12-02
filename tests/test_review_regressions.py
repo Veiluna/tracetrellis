@@ -71,7 +71,7 @@ class OutputSafetyTests(unittest.TestCase):
             store.add([sample(run_id="before"), sample("b", run_id="after")])
             store.close()
             original = db.read_bytes()
-            commands = [['export'], ['redact', '--key', 'user.email']]
+            commands = [['export'], ['redact', '--key', 'user.email'], ['report', 'before', 'after']]
             for command in commands:
                 self.assertEqual(self.invoke("--db", db, *command, "-o", db), 2)
                 self.assertEqual(db.read_bytes(), original)

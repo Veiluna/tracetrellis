@@ -261,3 +261,14 @@ class RedactionTests(unittest.TestCase):
         self.assertEqual(copy["attributes"]["keep"], 1)
         self.assertEqual(original["attributes"]["user.email"], "a@example.invalid")
         self.assertEqual(original["events"][0]["name"], "secret event")
+
+
+class ReportTests(unittest.TestCase):
+    def test_offline_report_escapes_untrusted_text(self):
+        from tracetrellis.report import render_report
+        html = render_report([make_span("a", run_id="before", name="<img src=x onerror=alert(1)>"), make_span("b", run_id="after", name="<img src=x onerror=alert(1)>")], "before", "after")
+        self.assertIn("&lt;img", html)
+        self.assertNotIn("<img", html)
+        self.assertNotIn("<script", html)
+        self.assertIn("known / unknown", html)
+        self.assertIn("nearest-rank", html)
