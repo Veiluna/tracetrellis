@@ -110,3 +110,32 @@ class ExportTests(unittest.TestCase):
         store.add(parse_document(native(value)))
         self.assertEqual(parse_document(document(store.spans())), [value])
         store.close()
+
+
+class ServerTests(unittest.TestCase):
+    def test_loopback_list_detail_and_host_boundary(self):
+        import threading
+        import urllib.request
+        import urllib.error
+        from tracetrellis.server import create_server
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "data.sqlite"
+            store = Store(path)
+            store.add([make_span(name="<script>alert(1)</script>")])
+            store.close()
+            server = create_server(path, 0)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                url = "http://127.0.0.1:" + str(server.server_port)
+                payload = json.load(urllib.request.urlopen(url + "/api/spans"))
+                self.assertEqual(payload["spans"][0]["name"], "<script>alert(1)</script>")
+                self.assertEqual(payload["spans"][0]["start_ns"], "10")
+                request = urllib.request.Request(url + "/api/spans", headers={"Host": "evil.invalid"})
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    urllib.request.urlopen(request)
+                self.assertEqual(error.exception.code, 403)
+                self.assertIn(b"textContent", urllib.request.urlopen(url + "/app.js").read())
+            finally:
+                server.shutdown()
+                server.server_close()

@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.8.0 — Carry a trace forward**
+**v0.9.0 — A local working surface**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.8.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.9.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -21,6 +21,7 @@ python tracetrellis.pyz --db demo.sqlite tree --run baseline
 python tracetrellis.pyz --db demo.sqlite timeline --run baseline
 python tracetrellis.pyz --db demo.sqlite list --service model --status ok --min-ms 5
 python tracetrellis.pyz --db demo.sqlite export -o copy.json
+python tracetrellis.pyz --db demo.sqlite serve --port 8765
 ```
 
 ## 中文上手
@@ -46,6 +47,10 @@ Source is split into dedicated modules, with responsibilities growing as feature
 
 Accepts OTLP/JSON files containing `resourceSpans[].scopeSpans[].spans[]`, lowercase/case-insensitive hex IDs, decimal-string nanoseconds, resource `service.name`, span attributes, events and status codes 0/1/2. Uses `--run NAME` for an OTLP import. AnyValue supports strings, booleans, int64 integers, finite numeric doubles, tagged bytesValue text, arrays and kvlist. Non-finite double strings are outside this file subset. This is a file reader, not an OTLP receiver: no protobuf, gzip, network ingestion, metrics, logs, links analysis or schema URL migration. Original OTLP span/resource/scope fields are retained inside native span `otlp` metadata. [Official JSON mapping](https://opentelemetry.io/docs/specs/otlp/#json-protobuf-encoding), [trace schema](https://github.com/open-telemetry/opentelemetry-proto/blob/main/opentelemetry/proto/trace/v1/trace.proto).
 
+## Local workbench
+
+Open `http://127.0.0.1:8765`. The service binds only to loopback, rejects other Host/Origin values, serves bundled assets and does not make external requests. All span text uses text nodes. Stop with Ctrl+C. Local database contents are readable by local processes; this is a personal workstation tool, not a multi-user service.
+
 ## Release downloads
 
 - [v0.1.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz)
@@ -56,7 +61,10 @@ Accepts OTLP/JSON files containing `resourceSpans[].scopeSpans[].spans[]`, lower
 - [v0.6.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.6.0/tracetrellis.pyz)
 - [v0.7.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.7.0/tracetrellis.pyz)
 - [v0.8.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.8.0/tracetrellis.pyz)
+- [v0.9.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.9.0/tracetrellis.pyz)
 
 ## Safe output files
 
 File-producing commands require a new output path. They reject existing files, hard links, symbolic links, the selected database and its `-wal`, `-shm` and `-journal` sidecars. Complete bytes are flushed to a temporary file and published with an exclusive hard link; a failed write leaves existing files untouched. The destination filesystem must support same-directory hard links. Choose a fresh filename for each export.
+
+Graph diagnostics use the complete stored run/trace graph, even when the list is filtered. Hidden existing parents do not become orphans.

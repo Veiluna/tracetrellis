@@ -32,6 +32,8 @@ def build_parser():
     export = commands.add_parser("export", help="Lossless native span export")
     export.add_argument("-o", "--output", required=True)
     export.add_argument("--run")
+    web = commands.add_parser("serve", help="Open a loopback-only browser workbench")
+    web.add_argument("--port", type=int, default=8765)
     return parser
 
 
@@ -61,6 +63,10 @@ def execute(args):
         if args.command == "export":
             from .exporter import write_native
             return write_native(args.output, [s for s in store.spans() if not args.run or s["run_id"] == args.run])
+        if args.command == "serve":
+            from .server import serve
+            serve(args.db, args.port)
+            return None
     finally:
         store.close()
 

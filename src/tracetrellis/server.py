@@ -1,0 +1,101 @@
+"""A loopback-only workbench, with finite requests and bundled assets."""
+import json
+import secrets
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.resources import files
+from urllib.parse import parse_qs, urlsplit
+
+from .errors import TraceError
+from .graph import visible_diagnostics
+from .health import inspect_span
+from .model import duration_ns
+from .query import select
+from .store import Store
+from .timeline import timeline
+
+MAX_BODY = 8 * 1024 * 1024
+
+
+def wire(value):
+    # JavaScript receives nanosecond strings, preserving all 64 bits.
+    if isinstance(value, dict):
+        return {k: str(v) if k in {"start_ns", "end_ns", "at_ns", "duration_ns"} and isinstance(v, int) else wire(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [wire(v) for v in value]
+    return str(value) if isinstance(value, int) and abs(value) > 9007199254740991 else value
+
+
+def create_server(database, port=8765):
+    database = str(database)
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            pass
+
+        def send(self, status, data, kind="application/json; charset=utf-8"):
+            if not isinstance(data, bytes):
+                data = json.dumps(wire(data), ensure_ascii=False, allow_nan=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def boundary(self):
+            expected = "127.0.0.1:" + str(self.server.server_port)
+            if self.headers.get("Host") != expected:
+                self.send(403, {"error": "Unexpected Host"})
+                return False
+            origin = self.headers.get("Origin")
+            if origin is not None and origin != "http://" + expected:
+                self.send(403, {"error": "Unexpected Origin"})
+                return False
+            return True
+
+        def do_GET(self):
+            if not self.boundary():
+                return
+            url = urlsplit(self.path)
+            query = {k: v[-1] for k, v in parse_qs(url.query).items()}
+            if url.path in {"/", "/app.js", "/style.css"}:
+                name = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}[url.path]
+                kind = {"index.html": "text/html", "app.js": "text/javascript", "style.css": "text/css"}[name]
+                self.send(200, files("tracetrellis").joinpath("web/" + name).read_bytes(), kind + "; charset=utf-8")
+                return
+            store = Store(database)
+            try:
+                spans = store.spans()
+                if url.path == "/api/config":
+                    self.send(200, {"runs": sorted({s["run_id"] for s in spans}), "token": self.server.token})
+                elif url.path == "/api/spans":
+                    selected = select(spans, **{k: query.get(k) or None for k in ("run", "service", "status", "min_ms")})
+                    self.send(200, {"spans": [{**s, "duration_ns": duration_ns(s), **inspect_span(s)} for s in selected], "diagnostics": visible_diagnostics(spans, selected)})
+                elif url.path == "/api/span":
+                    found = next((s for s in spans if all(s[k] == query.get(k) for k in ("run_id", "trace_id", "span_id"))), None)
+                    if found is None:
+                        self.send(404, {"error": "Span not found"})
+                    else:
+                        self.send(200, {"span": found, "health": inspect_span(found), "timeline": timeline([found])})
+                else:
+                    self.send(404, {"error": "Not found"})
+            except (TraceError, ValueError, TypeError) as error:
+                self.send(400, {"error": str(error)})
+            finally:
+                store.close()
+
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.token = secrets.token_urlsafe(32)
+    return server
+
+
+def serve(database, port=8765):
+    server = create_server(database, port)
+    print("TraceTrellis at http://127.0.0.1:" + str(server.server_port), flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()

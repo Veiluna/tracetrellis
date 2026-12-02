@@ -80,3 +80,24 @@ class OutputSafetyTests(unittest.TestCase):
             for command in commands:
                 self.assertEqual(self.invoke("--db", db, *command, "-o", output), 2)
                 self.assertEqual(output.read_bytes(), b"untouched input")
+
+
+class FilterGraphTests(unittest.TestCase):
+    def test_filter_does_not_hide_real_parent_from_diagnostics(self):
+        import threading
+        import urllib.request
+        from tracetrellis.server import create_server
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "trace.sqlite"
+            store = Store(db)
+            store.add([sample("parent", service="gateway"), sample("child", service="worker", parent_id="parent"), sample("orphan", service="worker", parent_id="missing")])
+            store.close()
+            server = create_server(db, 0)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                data = json.load(urllib.request.urlopen("http://127.0.0.1:" + str(server.server_port) + "/api/spans?service=worker"))
+                self.assertEqual(len(data["spans"]), 2)
+                self.assertEqual([o["span"][2] for o in data["diagnostics"]["orphans"]], ["orphan"])
+            finally:
+                server.shutdown()
+                server.server_close()

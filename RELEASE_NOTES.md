@@ -1,6 +1,6 @@
-# v0.8.0 — Carry a trace forward
+# v0.9.0 — A local working surface
 
-Export stored native spans and reimport without losing event fields, nested attributes or unknown span extensions.
+The loopback workbench lists persisted spans, opens attributes and event details, and safely displays untrusted span text.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 
