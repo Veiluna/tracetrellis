@@ -85,3 +85,16 @@ class DocumentInputTests(unittest.TestCase):
             {"key": "value", "value": {"stringValue": "[redacted]"}}, attributes[2],
         ])
         self.assertEqual(raw["extension"]["key"], "[redacted]")
+
+    def test_unquoted_json_rule_numbers_retain_exponent_and_precision(self):
+        self.import_measurement()
+        rules = self.folder / "rules.json"
+        for token, run, code in [
+            ("1e999999", "measured", 0), ("1", "measured", 0),
+            ("0.999999999999999999999999999999999999", "measured", 1),
+            ("1e-999999", "measured", 1), ("1", "missing", 2),
+            ("1e99999999999999999999999", "measured", 2),
+        ]:
+            with self.subTest(token=token, run=run):
+                rules.write_text('{"max_duration_ms": ' + token + '}', encoding="utf-8")
+                self.cli("check", "--run", run, "--rules", rules, code=code)

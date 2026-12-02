@@ -272,3 +272,16 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn("<script", html)
         self.assertIn("known / unknown", html)
         self.assertIn("nearest-rank", html)
+
+
+class RuleTests(unittest.TestCase):
+    def test_codes_pass_violation_unknown_invalid(self):
+        from tracetrellis.rules import evaluate
+        self.assertEqual(evaluate([make_span(status="ok")], {"max_errors": 0, "max_duration_ms": 1})["exit_code"], 0)
+        self.assertEqual(evaluate([make_span(status="error")], {"max_errors": 0})["exit_code"], 1)
+        self.assertEqual(evaluate([make_span(end_ns=None)], {"max_duration_ms": 1})["exit_code"], 2)
+        self.assertEqual(evaluate([], {"max_errors": 0})["exit_code"], 2)
+        with self.assertRaises(TraceError):
+            evaluate([make_span()], {"max_errors": True})
+        with self.assertRaises(TraceError):
+            evaluate([make_span()], {"unsupported": 1})

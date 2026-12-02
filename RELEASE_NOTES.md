@@ -1,6 +1,6 @@
-# v0.18.0 — Keep an offline comparison
+# v0.19.0 — A decision a pipeline can use
 
-Export a standalone, scriptless HTML comparison with escaped trace text, known/unknown counts and nearest-rank percentile context.
+CI checks evaluate explicit error and duration thresholds, returning 0 for pass, 1 for measured violation and 2 for invalid or indeterminate evidence.
 
 Validation: cumulative unittest suite, Python 3.11, normal CLI import/list, reproducible zipapp.
 

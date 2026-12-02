@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.18.0 — Keep an offline comparison**
+**v0.19.0 — A decision a pipeline can use**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.18.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.19.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -30,6 +30,7 @@ python tracetrellis.pyz --db demo.sqlite query save slow --service model --min-m
 python tracetrellis.pyz --db demo.sqlite query run slow
 python tracetrellis.pyz --db demo.sqlite redact -o redacted.json --key user.email
 python tracetrellis.pyz --db demo.sqlite report baseline candidate -o comparison.html
+python tracetrellis.pyz --db demo.sqlite check --rules samples/rules.json --run candidate
 ```
 
 ## 中文上手
@@ -69,6 +70,8 @@ Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_toke
 
 `redact` replaces values of named keys recursively in span attributes, event attributes and retained OTLP metadata. It also replaces span names, event names, status messages and OTLP free-text names/messages with `[redacted]`. IDs, run names, service names and other unknown native extension fields remain unchanged. It does not detect secrets automatically or scrub free text under unselected keys. Inspect the exported copy before sharing. The database is never modified.
 
+`check` exit codes: 0 all rules pass; 1 measured violation; 2 invalid rule/input or a required measurement is unknown. Rules support `max_errors` and `max_duration_ms`; an empty selection is indeterminate (2).
+
 ## Release downloads
 
 - [v0.1.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz)
@@ -89,6 +92,7 @@ Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_toke
 - [v0.16.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.16.0/tracetrellis.pyz)
 - [v0.17.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.17.0/tracetrellis.pyz)
 - [v0.18.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.18.0/tracetrellis.pyz)
+- [v0.19.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.19.0/tracetrellis.pyz)
 
 ## Safe output files
 
@@ -97,3 +101,5 @@ File-producing commands require a new output path. They reject existing files, h
 Graph diagnostics use the complete stored run/trace graph, even when the list is filtered. Hidden existing parents do not become orphans.
 
 Cyclic parent ancestry makes self-time and its upper bound unknown; the result includes `cyclic_ancestry`.
+
+For upper-bound CI rules, a proven excess returns 1 even if other samples or rules are incomplete. Otherwise incomplete evidence returns 2. Decimal thresholds compare exactly without floating-point or context rounding; finite extreme exponents are supported, and unrepresentable or non-finite thresholds return 2.

@@ -123,3 +123,19 @@ class RedactionBranchTests(unittest.TestCase):
         self.assertEqual(redacted[0]["attributes"]["value"], "unselected scalar")
         nested = sample(otlp={"span": {"attributes": [{"key": "payload", "value": {"arrayValue": {"values": [{"kvlistValue": {"values": [{"key": "user.email", "value": {"stringValue": "nested@example.test"}}]}}]}}}]}})
         self.assertNotIn("nested@example.test", json.dumps(redact([nested], ["user.email"])))
+
+
+class RuleEvidenceTests(unittest.TestCase):
+    def test_proven_excess_wins_over_incomplete_evidence(self):
+        from tracetrellis.rules import evaluate
+        self.assertEqual(evaluate([sample(status="error"), sample("u", status="unknown")], {"max_errors": 0})["exit_code"], 1)
+        self.assertEqual(evaluate([sample(end_ns=2000010), sample("u", end_ns=None)], {"max_duration_ms": 1})["exit_code"], 1)
+        self.assertEqual(evaluate([sample(status="error", end_ns=None)], {"max_errors": 0, "max_duration_ms": 1})["exit_code"], 1)
+
+    def test_extreme_and_precise_decimal_thresholds(self):
+        from tracetrellis.rules import evaluate
+        self.assertEqual(evaluate([sample()], {"max_duration_ms": "1e999999"})["exit_code"], 0)
+        self.assertEqual(evaluate([sample()], {"max_duration_ms": "0.000019999999999999999999999999999999999999"})["exit_code"], 1)
+        self.assertEqual(evaluate([sample()], {"max_duration_ms": "0.00002"})["exit_code"], 0)
+        with self.assertRaises(TraceError):
+            evaluate([sample()], {"max_duration_ms": "1e999999999999999999999999"})

@@ -60,6 +60,9 @@ def build_parser():
     report.add_argument("before")
     report.add_argument("after")
     report.add_argument("-o", "--output", required=True)
+    check = commands.add_parser("check", help="Evaluate CI rules with exit status 0/1/2")
+    check.add_argument("--rules", required=True)
+    check.add_argument("--run")
     return parser
 
 
@@ -120,6 +123,11 @@ def execute(args):
         if args.command == "report":
             from .report import write_report
             return write_report(args.output, store.spans(), args.before, args.after)
+        if args.command == "check":
+            from .rules import evaluate
+            with open(args.rules, encoding="utf-8-sig") as source:
+                rules = json.load(source, parse_float=str)
+            return evaluate([s for s in store.spans() if not args.run or s["run_id"] == args.run], rules)
     finally:
         store.close()
 
@@ -130,7 +138,7 @@ def main(argv=None):
         result = execute(args)
         if result is not None:
             print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-        return 0
+        return result["exit_code"] if args.command == "check" else 0
     except (TraceError, OSError, sqlite3.Error, ValueError, TypeError, RecursionError) as error:
         print("tracetrellis: " + str(error), file=sys.stderr)
         return 2
