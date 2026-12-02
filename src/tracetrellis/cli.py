@@ -63,6 +63,12 @@ def build_parser():
     check = commands.add_parser("check", help="Evaluate CI rules with exit status 0/1/2")
     check.add_argument("--rules", required=True)
     check.add_argument("--run")
+    bundle = commands.add_parser("bundle", help="Pack or restore a SHA-256 verified investigation")
+    bundles = bundle.add_subparsers(dest="bundle_command", required=True)
+    pack = bundles.add_parser("pack")
+    pack.add_argument("-o", "--output", required=True)
+    restore = bundles.add_parser("restore")
+    restore.add_argument("file")
     return parser
 
 
@@ -73,6 +79,14 @@ def execute(args):
     if args.command == "sample":
         write_bytes(args.output, files("tracetrellis").joinpath("samples/demo.json").read_bytes())
         return {"output": args.output}
+    if args.command == "bundle" and args.bundle_command == "restore":
+        from .bundle import apply_bundle, read_bundle
+        spans, queries = read_bundle(args.file)
+        store = Store(args.db, initialize=False)
+        try:
+            return apply_bundle(store, spans, queries)
+        finally:
+            store.close()
     store = Store(args.db)
     try:
         if args.command == "import":
@@ -128,6 +142,9 @@ def execute(args):
             with open(args.rules, encoding="utf-8-sig") as source:
                 rules = json.load(source, parse_float=str)
             return evaluate([s for s in store.spans() if not args.run or s["run_id"] == args.run], rules)
+        if args.command == "bundle":
+            from .bundle import pack
+            return pack(store, args.output)
     finally:
         store.close()
 

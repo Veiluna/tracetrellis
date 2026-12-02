@@ -71,7 +71,7 @@ class OutputSafetyTests(unittest.TestCase):
             store.add([sample(run_id="before"), sample("b", run_id="after")])
             store.close()
             original = db.read_bytes()
-            commands = [['export'], ['redact', '--key', 'user.email'], ['report', 'before', 'after']]
+            commands = [['export'], ['redact', '--key', 'user.email'], ['report', 'before', 'after'], ['bundle', 'pack']]
             for command in commands:
                 self.assertEqual(self.invoke("--db", db, *command, "-o", db), 2)
                 self.assertEqual(db.read_bytes(), original)
@@ -139,3 +139,32 @@ class RuleEvidenceTests(unittest.TestCase):
         self.assertEqual(evaluate([sample()], {"max_duration_ms": "0.00002"})["exit_code"], 0)
         with self.assertRaises(TraceError):
             evaluate([sample()], {"max_duration_ms": "1e999999999999999999999999"})
+
+
+class BundleSnapshotTests(unittest.TestCase):
+    def test_pack_freezes_spans_and_queries_in_one_read_snapshot(self):
+        from tracetrellis.bundle import pack, restore
+        from tracetrellis.saved import list_queries, save_query
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "trace.sqlite"
+            source = Store(db)
+            source.connection.execute("PRAGMA journal_mode=WAL")
+            source.add([sample()])
+            save_query(source, "old", {"service": "api"})
+            original = source.spans
+            def spans_then_concurrent_commit():
+                spans = original()
+                writer = Store(db)
+                writer.add([sample("new")])
+                save_query(writer, "new", {"service": "worker"})
+                writer.close()
+                return spans
+            source.spans = spans_then_concurrent_commit
+            path = Path(directory) / "case.zip"
+            pack(source, path)
+            target = Store(":memory:")
+            restore(target, path)
+            self.assertEqual([s["span_id"] for s in target.spans()], ["a"])
+            self.assertEqual(set(list_queries(target)), {"old"})
+            source.close()
+            target.close()

@@ -285,3 +285,50 @@ class RuleTests(unittest.TestCase):
             evaluate([make_span()], {"max_errors": True})
         with self.assertRaises(TraceError):
             evaluate([make_span()], {"unsupported": 1})
+
+
+class BundleTests(unittest.TestCase):
+    def test_restore_fresh_notebook_and_reject_tamper(self):
+        import zipfile
+        from tracetrellis.bundle import pack, restore
+        from tracetrellis.saved import save_query, run_query
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "investigation.zip"
+            source = Store(":memory:")
+            source.add([make_span(events=[{"name": "e", "at_ns": 20}])])
+            save_query(source, "api", {"service": "api"})
+            pack(source, path)
+            target = Store(":memory:")
+            self.assertEqual(restore(target, path)["inserted"], 1)
+            self.assertEqual(target.spans(), source.spans())
+            self.assertEqual(len(run_query(target, "api")), 1)
+            self.assertEqual(restore(target, path)["unchanged"], 1)
+            with zipfile.ZipFile(path) as archive:
+                entries = {n: archive.read(n) for n in archive.namelist()}
+            entries["spans.json"] += b" "
+            with zipfile.ZipFile(path, "w") as archive:
+                for name, data in entries.items():
+                    archive.writestr(name, data)
+            clean = Store(":memory:")
+            with self.assertRaises(TraceError):
+                restore(clean, path)
+            self.assertEqual(clean.spans(), [])
+            clean.close()
+            target.close()
+            source.close()
+
+    def test_query_conflict_rolls_back_spans(self):
+        from tracetrellis.bundle import pack, restore
+        from tracetrellis.saved import save_query
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "case.zip"
+            source, target = Store(":memory:"), Store(":memory:")
+            source.add([make_span()])
+            save_query(source, "focus", {"service": "api"})
+            save_query(target, "focus", {"service": "other"})
+            pack(source, path)
+            with self.assertRaises(TraceError):
+                restore(target, path)
+            self.assertEqual(target.spans(), [])
+            source.close()
+            target.close()

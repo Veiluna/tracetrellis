@@ -98,3 +98,50 @@ class DocumentInputTests(unittest.TestCase):
             with self.subTest(token=token, run=run):
                 rules.write_text('{"max_duration_ms": ' + token + '}', encoding="utf-8")
                 self.cli("check", "--run", run, "--rules", rules, code=code)
+
+    def test_invalid_bundle_does_not_create_target(self):
+        archive = self.folder / "corrupt.zip"
+        archive.write_bytes(b"invalid bundle")
+        self.cli("bundle", "restore", archive, code=2)
+        self.assertFalse(self.db.exists())
+
+    def test_restore_span_conflict_rolls_back_schema_creation(self):
+        import sqlite3
+        self.import_measurement()
+        archive = self.folder / "source.zip"
+        self.cli("bundle", "pack", "-o", archive)
+        self.db = self.folder / "target.sqlite"
+        self.import_document({
+            "format": "tracetrellis/1",
+            "spans": [{"run_id": "measured", "trace_id": "t", "span_id": "s",
+                       "name": "different", "service": "api"}],
+        })
+        self.cli("bundle", "restore", archive, code=2)
+        with contextlib.closing(sqlite3.connect(self.db)) as connection:
+            names = list(connection.execute("SELECT name FROM sqlite_schema WHERE type='table'"))
+            self.assertEqual(names, [("spans",)])
+        self.assertEqual(self.cli("list")[0]["name"], "different")
+
+    def test_conflicting_records_with_valid_checksums_do_not_create_target(self):
+        import hashlib
+        import zipfile
+        self.import_measurement()
+        original = self.cli("list")[0]
+        self.db = self.folder / "new.sqlite"
+        archive = self.folder / "conflicting.zip"
+        payloads = {
+            "spans.json": json.dumps({
+                "format": "tracetrellis/1", "spans": [original, {**original, "name": "changed"}],
+            }).encode(),
+            "queries.json": b'{"format": "tracetrellis/queries/1", "queries": {}}',
+        }
+        manifest = {"format": "tracetrellis/bundle/1", "files": {
+            name: {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
+            for name, raw in payloads.items()
+        }}
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("manifest.json", json.dumps(manifest))
+            for name, raw in payloads.items():
+                bundle.writestr(name, raw)
+        self.cli("bundle", "restore", archive, code=2)
+        self.assertFalse(self.db.exists())

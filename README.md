@@ -2,9 +2,9 @@
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v0.19.0 — A decision a pipeline can use**
+**v1.0.0 — Verified investigation bundles**
 
-[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v0.19.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v1.0.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
 ## Quick start
 
@@ -31,6 +31,8 @@ python tracetrellis.pyz --db demo.sqlite query run slow
 python tracetrellis.pyz --db demo.sqlite redact -o redacted.json --key user.email
 python tracetrellis.pyz --db demo.sqlite report baseline candidate -o comparison.html
 python tracetrellis.pyz --db demo.sqlite check --rules samples/rules.json --run candidate
+python tracetrellis.pyz --db demo.sqlite bundle pack -o investigation.zip
+python tracetrellis.pyz --db demo.sqlite bundle restore investigation.zip
 ```
 
 ## 中文上手
@@ -72,6 +74,8 @@ Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_toke
 
 `check` exit codes: 0 all rules pass; 1 measured violation; 2 invalid rule/input or a required measurement is unknown. Rules support `max_errors` and `max_duration_ms`; an empty selection is indeterminate (2).
 
+Investigation ZIPs contain `spans.json`, `queries.json` and `manifest.json`. SHA-256 verifies each exact payload before any database write; duplicates, unknown files, oversized archives and mismatches are rejected. SHA-256 detects corruption, not authorship: anyone able to replace the manifest can forge a package. Imported spans and named queries commit in one transaction. Bundles contain full data; use redacted native JSON for sharing sensitive traces.
+
 ## Release downloads
 
 - [v0.1.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz)
@@ -93,6 +97,19 @@ Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_toke
 - [v0.17.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.17.0/tracetrellis.pyz)
 - [v0.18.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.18.0/tracetrellis.pyz)
 - [v0.19.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.19.0/tracetrellis.pyz)
+- [v1.0.0](https://github.com/Veiluna/tracetrellis/releases/download/v1.0.0/tracetrellis.pyz)
+
+## Workbench preview
+
+Actual Chromium capture using the bundled synthetic runs. The shared time axis shows concurrent spans; the selected failed span reports a Timeout exception.
+
+![Waterfall and failed span evidence](docs/workbench.png)
+
+Restore into a separate notebook to replay an investigation:
+
+```sh
+python tracetrellis.pyz --db restored.sqlite bundle restore investigation.zip
+```
 
 ## Safe output files
 
@@ -103,3 +120,5 @@ Graph diagnostics use the complete stored run/trace graph, even when the list is
 Cyclic parent ancestry makes self-time and its upper bound unknown; the result includes `cyclic_ancestry`.
 
 For upper-bound CI rules, a proven excess returns 1 even if other samples or rules are incomplete. Otherwise incomplete evidence returns 2. Decimal thresholds compare exactly without floating-point or context rounding; finite extreme exponents are supported, and unrepresentable or non-finite thresholds return 2.
+
+Investigation packing reads spans and saved queries within one SQLite read transaction, so replay represents a consistent notebook snapshot.
