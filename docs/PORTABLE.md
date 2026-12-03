@@ -20,6 +20,7 @@ Optional section selectors (all combine):
 - `service`: "api" — exact service.
 - `status`: "error" — exact reported status.
 - `operation`: "request" — exact operation name.
+- `missing_duration`: true — missing interval; false selects known intervals.
 
 ## Explicit local notebook
 

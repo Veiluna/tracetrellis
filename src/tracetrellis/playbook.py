@@ -144,3 +144,12 @@ def operation_selector(value):
 
 SELECTORS["operation"] = operation_selector
 FILTERS["operation"] = lambda span, value: span["name"] == value
+
+
+def missing_selector(value):
+    if type(value) is not bool:
+        raise TraceError("missing_duration must be a boolean")
+
+
+SELECTORS["missing_duration"] = missing_selector
+FILTERS["missing_duration"] = lambda span, value: (duration_ns(span) is None) == value

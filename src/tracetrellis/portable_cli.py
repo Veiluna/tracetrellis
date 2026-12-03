@@ -59,7 +59,7 @@ def demo_inputs():
                 {"name": "errors", "analysis": "handoff"},
             ],
         }
-        plan["sections"][0]["operation"] = "prepare"
+        plan["sections"][0]["missing_duration"] = True
         return spans, plan
     scenario = {
         "name": "Synthetic rehearsal",
