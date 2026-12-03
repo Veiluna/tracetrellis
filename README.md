@@ -1,6 +1,6 @@
-# TraceTrellis v2.8.0 — Status count evidence / 状态计数证据
+# TraceTrellis v2.9.0 — Playbook preview / 手册预览
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.8.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.9.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -21,73 +21,14 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
 ```json
 {
   "format": "tracetrellis-playbook/1",
-  "first_section": {
-    "name": "overview",
-    "config": {
-      "name": "overview",
-      "analysis": "runs"
-    },
-    "scope_runs": [
-      "synthetic"
+  "plan_preview": {
+    "valid": true,
+    "name": "Portable incident checklist",
+    "sections": [
+      "overview",
+      "errors"
     ],
-    "summary": {
-      "matched": 2,
-      "errors": 1,
-      "error_identities": [
-        "df7b5d73229e1efc21bc434f2bd4543535f4ff020d0199443ecd2f56c8d46aa4"
-      ],
-      "unknown_duration": 1,
-      "services": [
-        "api",
-        "worker"
-      ],
-      "operations": [
-        [
-          "api",
-          "request"
-        ],
-        [
-          "worker",
-          "prepare"
-        ]
-      ],
-      "max_ns": 100,
-      "known_status": 2,
-      "service_counts": {
-        "api": 1,
-        "worker": 1
-      },
-      "status_counts": {
-        "missing": 0,
-        "reported": [
-          {
-            "status": "error",
-            "count": 1
-          },
-          {
-            "status": "ok",
-            "count": 1
-          }
-        ]
-      }
-    },
-    "diagnostic_scope": {
-      "kind": "selected spans",
-      "span_count": 2
-    },
-    "diagnostic": [
-      {
-        "run_id": "synthetic",
-        "spans": 2,
-        "traces": 1,
-        "services": [
-          "api",
-          "worker"
-        ],
-        "known_duration": 1,
-        "unknown_duration": 1
-      }
-    ]
+    "plan_sha256": "eb610fa1f30e1bda070ca94a3a25befb1bf73b32e22c0707a747e01c0eb19378"
   }
 }
 ```

@@ -35,6 +35,9 @@
         ],
         "max_ns": 100,
         "known_status": 2,
+        "ok_identities": [
+          "2e528324744d6d7cdda7de94d0ee00985def9c00a476e766d02c8e8d62e36b4b"
+        ],
         "service_counts": {
           "api": 1,
           "worker": 1
@@ -103,6 +106,9 @@
         ],
         "max_ns": 100,
         "known_status": 2,
+        "ok_identities": [
+          "2e528324744d6d7cdda7de94d0ee00985def9c00a476e766d02c8e8d62e36b4b"
+        ],
         "service_counts": {
           "api": 1,
           "worker": 1
@@ -166,5 +172,14 @@
       }
     }
   ],
-  "integrity_sha256": "f80dac8ebc41e5f3a171b57c612a8f77f97e72093fbe4b08c353b4bb164ab270"
+  "plan_preview": {
+    "valid": true,
+    "name": "Portable incident checklist",
+    "sections": [
+      "overview",
+      "errors"
+    ],
+    "plan_sha256": "eb610fa1f30e1bda070ca94a3a25befb1bf73b32e22c0707a747e01c0eb19378"
+  },
+  "integrity_sha256": "fc3c83756d1944c33e4040ca5cca45e3aba59a6855792f9569655c5dfc7b63ec"
 }

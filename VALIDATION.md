@@ -1,3 +1,3 @@
-# Validation v2.8.0
+# Validation v2.9.0
 
-Python 3.11.17: 109 cumulative tests; Python 3.14.7: 109 cumulative tests. Ruff passed. Both interpreter builds are byte-identical: `930f614921ad3f03648503f30912ef002db9953eac6c4ea9258c27d20be37898`. Both single-pyz empty-directory demos passed. Accepted independent-review regression tests passed; full logs use review-python suffix. Implementation test record; release follows independent review.
+Python 3.11.17 and 3.14.7 each passed 112 tests. Ruff passed on all changed Python files. Both interpreters built the same standalone SHA256 `5afbd3b5f9d38c44042537803d37df020afe9a6e8977eb37ceacdbbcb9f39039`. Both ran the bundled demo from an empty directory. The standalone CLI also saved and read local artifacts. Final regression, build and workflow logs are under the private round2 and e2e records.

@@ -44,7 +44,7 @@ def validate_plan(plan):
     return copy.deepcopy(plan)
 
 
-def execute_plan(spans, plan):
+def execute_plan(spans, plan, *, include_preview=False):
     plan = validate_plan(plan)
     checked = [validate_span(s) for s in spans]
     # analyze validates identities across the complete input before selection.
@@ -71,6 +71,13 @@ def execute_plan(spans, plan):
             "max_ns": max(measured) if measured else None,
             "known_status": sum(s.get("status") in ("ok", "error", "unset") for s in rows),
         }
+        summary["ok_identities"] = sorted(
+            digest([s["run_id"], s["trace_id"], s["span_id"]])
+            for s in rows
+            if s.get("status") == "ok"
+        )
+        if "run" in section:
+            summary["run_observed"] = bool(context)
         for field, aggregate in AGGREGATES.items():
             summary[field] = aggregate(rows)
         topology = section["analysis"] in {
@@ -106,6 +113,8 @@ def execute_plan(spans, plan):
         "source": "offline imported evidence",
         "sections": sections,
     }
+    if include_preview:
+        result["plan_preview"] = preview_plan(plan)
     result["integrity_sha256"] = digest(result)
     return result
 
@@ -183,3 +192,13 @@ def status_counts(rows):
 
 
 AGGREGATES["status_counts"] = status_counts
+
+
+def preview_plan(plan):
+    checked = validate_plan(plan)
+    return {
+        "valid": True,
+        "name": checked["name"],
+        "sections": [s["name"] for s in checked["sections"]],
+        "plan_sha256": digest(checked),
+    }
