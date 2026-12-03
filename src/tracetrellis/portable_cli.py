@@ -59,7 +59,6 @@ def demo_inputs():
                 {"name": "errors", "analysis": "handoff"},
             ],
         }
-        plan["sections"][0]["min_ns"] = 50
         return spans, plan
     scenario = {
         "name": "Synthetic rehearsal",

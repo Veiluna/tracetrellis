@@ -7,43 +7,54 @@
       "name": "overview",
       "config": {
         "name": "overview",
-        "analysis": "runs",
-        "min_ns": 50
+        "analysis": "runs"
       },
       "scope_runs": [
         "synthetic"
       ],
       "summary": {
-        "matched": 1,
-        "errors": 0,
-        "error_identities": [],
-        "unknown_duration": 0,
+        "matched": 2,
+        "errors": 1,
+        "error_identities": [
+          "df7b5d73229e1efc21bc434f2bd4543535f4ff020d0199443ecd2f56c8d46aa4"
+        ],
+        "unknown_duration": 1,
         "services": [
-          "api"
+          "api",
+          "worker"
         ],
         "operations": [
           [
             "api",
             "request"
+          ],
+          [
+            "worker",
+            "prepare"
           ]
         ],
         "max_ns": 100,
-        "known_status": 1
+        "known_status": 2,
+        "service_counts": {
+          "api": 1,
+          "worker": 1
+        }
       },
       "diagnostic_scope": {
         "kind": "selected spans",
-        "span_count": 1
+        "span_count": 2
       },
       "diagnostic": [
         {
           "run_id": "synthetic",
-          "spans": 1,
+          "spans": 2,
           "traces": 1,
           "services": [
-            "api"
+            "api",
+            "worker"
           ],
           "known_duration": 1,
-          "unknown_duration": 0
+          "unknown_duration": 1
         }
       ]
     },
@@ -78,7 +89,11 @@
           ]
         ],
         "max_ns": 100,
-        "known_status": 2
+        "known_status": 2,
+        "service_counts": {
+          "api": 1,
+          "worker": 1
+        }
       },
       "diagnostic_scope": {
         "kind": "complete run context",
@@ -125,5 +140,5 @@
       }
     }
   ],
-  "integrity_sha256": "a8532721bd494ecc34cdbf806f96db257e90c0d768b392a52a2aa3d844773c25"
+  "integrity_sha256": "eab00160fd696db257a17896c417ee87d8b12d6ace6ebabe408539cef60f5e26"
 }

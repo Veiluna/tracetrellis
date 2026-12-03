@@ -1,5 +1,6 @@
-"""Portable diagnostic playbooks over explicit imported evidence."""
+from collections import Counter
 
+"""Portable diagnostic playbooks over explicit imported evidence."""
 import copy
 import hashlib
 
@@ -162,3 +163,10 @@ def minimum_selector(value):
 
 SELECTORS["min_ns"] = minimum_selector
 FILTERS["min_ns"] = lambda span, value: duration_ns(span) is not None and duration_ns(span) >= value
+
+
+def service_counts(rows):
+    return dict(sorted(Counter(s["service"] for s in rows).items()))
+
+
+AGGREGATES["service_counts"] = service_counts

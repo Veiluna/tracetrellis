@@ -1,6 +1,6 @@
-# TraceTrellis v2.6.0 — Known duration threshold / 已知时长阈值
+# TraceTrellis v2.7.0 — Service count evidence / 服务计数证据
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.6.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.7.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -25,43 +25,54 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "name": "overview",
     "config": {
       "name": "overview",
-      "analysis": "runs",
-      "min_ns": 50
+      "analysis": "runs"
     },
     "scope_runs": [
       "synthetic"
     ],
     "summary": {
-      "matched": 1,
-      "errors": 0,
-      "error_identities": [],
-      "unknown_duration": 0,
+      "matched": 2,
+      "errors": 1,
+      "error_identities": [
+        "df7b5d73229e1efc21bc434f2bd4543535f4ff020d0199443ecd2f56c8d46aa4"
+      ],
+      "unknown_duration": 1,
       "services": [
-        "api"
+        "api",
+        "worker"
       ],
       "operations": [
         [
           "api",
           "request"
+        ],
+        [
+          "worker",
+          "prepare"
         ]
       ],
       "max_ns": 100,
-      "known_status": 1
+      "known_status": 2,
+      "service_counts": {
+        "api": 1,
+        "worker": 1
+      }
     },
     "diagnostic_scope": {
       "kind": "selected spans",
-      "span_count": 1
+      "span_count": 2
     },
     "diagnostic": [
       {
         "run_id": "synthetic",
-        "spans": 1,
+        "spans": 2,
         "traces": 1,
         "services": [
-          "api"
+          "api",
+          "worker"
         ],
         "known_duration": 1,
-        "unknown_duration": 0
+        "unknown_duration": 1
       }
     ]
   }
