@@ -70,6 +70,24 @@ def runs(spans, **options):
     return result
 
 
+def fanout(spans, **options):
+    grouped = {s["service"]: set() for s in spans}
+    unknown = Counter()
+    for parent, child in parents(spans):
+        if parent is None:
+            unknown[child["service"]] += 1
+        elif parent["service"] != child["service"]:
+            grouped[parent["service"]].add(child["service"])
+    return {
+        "services": [
+            {"service": service, "child_services": sorted(children), "fanout": len(children)}
+            for service, children in sorted(grouped.items())
+        ],
+        "unresolved_parent_spans": sum(unknown.values()),
+    }
+
+
 FEATURES = {
     "runs": runs,
+    "fanout": fanout,
 }
