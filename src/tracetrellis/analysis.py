@@ -176,6 +176,14 @@ def status_coverage(spans, **options):
     return result
 
 
+def unknown_durations(spans, **options):
+    return [
+        identity(s) | {"missing": [f for f in ("start_ns", "end_ns") if s.get(f) is None]}
+        for s in spans
+        if duration_ns(s) is None
+    ]
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -189,4 +197,5 @@ FEATURES = {
     "service-errors": service_errors,
     "operation-errors": operation_errors,
     "status-coverage": status_coverage,
+    "unknown-durations": unknown_durations,
 }

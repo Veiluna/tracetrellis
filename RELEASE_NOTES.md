@@ -1,9 +1,9 @@
-# v1.12.0 — Status measurement coverage
+# v1.13.0 — Missing duration evidence
 
-新增：状态测量覆盖率。本版新增独立分析 `status-coverage`，保留此前所有命令与分析。
+新增：缺失时长证据。本版新增独立分析 `unknown-durations`，保留此前所有命令与分析。
 
-New behavior: Status measurement coverage. Evidence is offline and synthetic where demonstrated; no network calls or arbitrary code evaluation.
+New behavior: Missing duration evidence. Evidence is offline and synthetic where demonstrated; no network calls or arbitrary code evaluation.
 
-Acceptance test added and observed failing before implementation. Python 3.11.7 and 3.14.7 cumulative suites passed (70 / 70 tests). PYZ builds identical across interpreters. Isolated download demo succeeded on both.
+Acceptance test added and observed failing before implementation. Python 3.11.7 and 3.14.7 cumulative suites passed (72 / 72 tests). PYZ builds identical across interpreters. Isolated download demo succeeded on both.
 
-SHA256 `a2e99c46653b2cf699c95865ff9328e796c733bb4000c0e5caa65141da34a432`. Independent review required before publication.
+SHA256 `06447224e6cc777c1ba688b8e13a9ae7440f4370afcc9a611a2bfcaa612bf8a5`. Independent review required before publication.

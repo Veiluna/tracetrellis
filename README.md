@@ -1,30 +1,30 @@
-# TraceTrellis v1.12.0
+# TraceTrellis v1.13.0
 
-**Status measurement coverage / 状态测量覆盖率** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Missing duration evidence / 缺失时长证据** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.12.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.12.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.13.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.13.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo status-coverage
+python tracetrellis.pyz analyze-demo unknown-durations
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-4 status-coverage records from 10 imported synthetic spans. / 从10条已导入合成span生成4条status-coverage记录。
+1 unknown-durations records from 10 imported synthetic spans. / 从10条已导入合成span生成1条unknown-durations记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"service":"gateway","total":2,"recognized":2,"unknown":0,"coverage":1.0},{"service":"model","total":2,"recognized":2,"unknown":0,"coverage":1.0},{"service":"search","total":3,"recognized":3,"unknown":0,"coverage":1.0},{"service":"worker","total":3,"recognized":1,"unknown":2,"coverage":0.3333333333333333}]
+[{"run_id":"baseline","trace_id":"trace-01","span_id":"unknown","missing":["start_ns","end_ns"]}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze status-coverage
+python tracetrellis.pyz --db demo.sqlite analyze unknown-durations
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -45,6 +45,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `service-errors`: Errors by service / 按服务统计错误
 - `operation-errors`: Errors by operation / 按操作统计错误
 - `status-coverage`: Status measurement coverage / 状态测量覆盖率
+- `unknown-durations`: Missing duration evidence / 缺失时长证据
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
