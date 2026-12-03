@@ -6,46 +6,102 @@
       "comparable": true,
       "reason": null,
       "matched_delta": 0,
-      "errors_delta": 0,
+      "errors_delta": 1,
       "unknown_delta": 0,
       "services": {
-        "added": [],
-        "removed": []
+        "added": [
+          "new-worker"
+        ],
+        "removed": [
+          "api"
+        ]
       },
       "operations": {
-        "added": [],
-        "removed": []
+        "added": [
+          [
+            "new-worker",
+            "request"
+          ]
+        ],
+        "removed": [
+          [
+            "api",
+            "request"
+          ]
+        ]
       },
       "max_delta_ns": 0,
       "status_coverage": {
         "before_known": 2,
         "before_total": 2,
-        "after_known": 1,
+        "after_known": 2,
         "after_total": 2
-      }
+      },
+      "service_deltas": [
+        {
+          "service": "api",
+          "delta": -1
+        },
+        {
+          "service": "new-worker",
+          "delta": 1
+        },
+        {
+          "service": "worker",
+          "delta": 0
+        }
+      ]
     },
     {
       "section": "overview",
       "comparable": true,
       "reason": null,
       "matched_delta": 0,
-      "errors_delta": 0,
+      "errors_delta": 1,
       "unknown_delta": 0,
       "services": {
-        "added": [],
-        "removed": []
+        "added": [
+          "new-worker"
+        ],
+        "removed": [
+          "api"
+        ]
       },
       "operations": {
-        "added": [],
-        "removed": []
+        "added": [
+          [
+            "new-worker",
+            "request"
+          ]
+        ],
+        "removed": [
+          [
+            "api",
+            "request"
+          ]
+        ]
       },
       "max_delta_ns": 0,
       "status_coverage": {
         "before_known": 2,
         "before_total": 2,
-        "after_known": 1,
+        "after_known": 2,
         "after_total": 2
-      }
+      },
+      "service_deltas": [
+        {
+          "service": "api",
+          "delta": -1
+        },
+        {
+          "service": "new-worker",
+          "delta": 1
+        },
+        {
+          "service": "worker",
+          "delta": 0
+        }
+      ]
     }
   ],
   "raw_values_included": false

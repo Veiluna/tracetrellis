@@ -1,6 +1,6 @@
-# TraceTrellis v3.6.0 — Status coverage changes / 状态覆盖变化
+# TraceTrellis v3.7.0 — Service-level count changes / 服务维度定位
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.6.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.7.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -26,23 +26,51 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "comparable": true,
     "reason": null,
     "matched_delta": 0,
-    "errors_delta": 0,
+    "errors_delta": 1,
     "unknown_delta": 0,
     "services": {
-      "added": [],
-      "removed": []
+      "added": [
+        "new-worker"
+      ],
+      "removed": [
+        "api"
+      ]
     },
     "operations": {
-      "added": [],
-      "removed": []
+      "added": [
+        [
+          "new-worker",
+          "request"
+        ]
+      ],
+      "removed": [
+        [
+          "api",
+          "request"
+        ]
+      ]
     },
     "max_delta_ns": 0,
     "status_coverage": {
       "before_known": 2,
       "before_total": 2,
-      "after_known": 1,
+      "after_known": 2,
       "after_total": 2
-    }
+    },
+    "service_deltas": [
+      {
+        "service": "api",
+        "delta": -1
+      },
+      {
+        "service": "new-worker",
+        "delta": 1
+      },
+      {
+        "service": "worker",
+        "delta": 0
+      }
+    ]
   }
 }
 ```

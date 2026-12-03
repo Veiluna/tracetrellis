@@ -160,3 +160,13 @@ METRICS["status_coverage"] = lambda a, b: {
     "after_known": b["known_status"],
     "after_total": b["matched"],
 }
+
+
+METRICS["service_deltas"] = lambda a, b: (
+    None
+    if a.get("service_counts") is None or b.get("service_counts") is None
+    else [
+        {"service": s, "delta": b["service_counts"].get(s, 0) - a["service_counts"].get(s, 0)}
+        for s in sorted(a["service_counts"].keys() | b["service_counts"].keys())
+    ]
+)
