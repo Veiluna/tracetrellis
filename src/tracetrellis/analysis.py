@@ -1,0 +1,75 @@
+"""Offline diagnostics over imported spans; no inferred measurements."""
+
+from collections import Counter
+
+from .errors import TraceError
+from .graph import key
+from .model import duration_ns, validate_span
+
+
+def identity(span):
+    return dict(zip(("run_id", "trace_id", "span_id"), key(span)))
+
+
+def parents(spans):
+    index = {key(s): s for s in spans}
+    return [
+        (index.get((s["run_id"], s["trace_id"], s.get("parent_id"))), s)
+        for s in spans
+        if s.get("parent_id")
+    ]
+
+
+def counts(rows, fields):
+    tally = Counter(tuple(r.get(f) for f in fields) for r in rows)
+    return [
+        dict(zip(fields, k), count=v) for k, v in sorted(tally.items(), key=lambda p: repr(p[0]))
+    ]
+
+
+def percentile(values, percent):
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[(len(ordered) * percent + 99) // 100 - 1]
+
+
+def analyze(spans, kind, *, run=None, before=None, after=None, limit=10):
+    if kind not in FEATURES:
+        raise TraceError("unknown analysis: " + str(kind))
+    if type(limit) is not int or not 1 <= limit <= 1000:
+        raise TraceError("limit must be an integer from 1 to 1000")
+    checked = [validate_span(s) for s in spans]
+    identities = [key(s) for s in checked]
+    if len(identities) != len(set(identities)):
+        raise TraceError("duplicate span identity")
+    selected = sorted((s for s in checked if run is None or s["run_id"] == run), key=key)
+    return {
+        "analysis": kind,
+        "source": "offline imported spans",
+        "span_count": len(selected),
+        "run": run,
+        "data": FEATURES[kind](selected, before=before, after=after, limit=limit),
+    }
+
+
+def runs(spans, **options):
+    result = []
+    for run in sorted({s["run_id"] for s in spans}):
+        rows = [s for s in spans if s["run_id"] == run]
+        result.append(
+            {
+                "run_id": run,
+                "spans": len(rows),
+                "traces": len({s["trace_id"] for s in rows}),
+                "services": sorted({s["service"] for s in rows}),
+                "known_duration": sum(duration_ns(s) is not None for s in rows),
+                "unknown_duration": sum(duration_ns(s) is None for s in rows),
+            }
+        )
+    return result
+
+
+FEATURES = {
+    "runs": runs,
+}

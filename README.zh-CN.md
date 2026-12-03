@@ -1,0 +1,160 @@
+# TraceTrellis v1.1.0
+
+**Run inventory / 运行目录** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+
+## Run this version / 立即运行本版
+
+[Download v1.1.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.1.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+
+The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
+
+```sh
+python tracetrellis.pyz analyze-demo runs
+```
+
+Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
+2 runs, 10 spans; 1 unknown duration. / 2次运行、10条span，1条时长未知。
+
+Verified output excerpt / 已验证输出片段：
+
+```text
+[{"run_id":"baseline","spans":7,"traces":2,"services":["gateway","model","search","worker"],"known_duration":6,"unknown_duration":1},{"run_id":"candidate","spans":3,"traces":1,"services":["gateway","model","search"],"known_duration":3,"unknown_duration":0}]
+```
+
+Second step / 第二步：
+
+```sh
+python tracetrellis.pyz --db demo.sqlite analyze runs
+```
+
+Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
+
+先用 `sample -o demo.json` 和 `--db demo.sqlite import demo.json` 导入。`--run` 限定所选运行；跨运行对比需同时保留两个运行。缺失测量保留未知；空选区返回空目录。
+
+## Cumulative analysis catalogue / 累计诊断目录
+
+- `runs`: Run inventory / 运行目录
+
+
+A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
+
+**Previous v1.0.0 capabilities — Verified investigation bundles**
+
+[Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v1.0.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
+
+## Quick start
+
+```sh
+python tracetrellis.pyz sample -o demo.json
+python tracetrellis.pyz --db demo.sqlite import demo.json
+python tracetrellis.pyz --db demo.sqlite list
+```
+
+The sample has two synthetic runs, concurrent child spans and a deliberately missing duration. Data stays in your chosen SQLite file. Importing a native file needs no account or collector.
+
+```sh
+python tracetrellis.pyz --db demo.sqlite tree --run baseline
+python tracetrellis.pyz --db demo.sqlite timeline --run baseline
+python tracetrellis.pyz --db demo.sqlite list --service model --status ok --min-ms 5
+python tracetrellis.pyz --db demo.sqlite export -o copy.json
+python tracetrellis.pyz --db demo.sqlite serve --port 8765
+python tracetrellis.pyz --db demo.sqlite compare baseline candidate
+python tracetrellis.pyz --db demo.sqlite stats --run baseline
+python tracetrellis.pyz --db demo.sqlite tokens --run baseline
+python tracetrellis.pyz --db demo.sqlite self-time --run baseline
+python tracetrellis.pyz --db demo.sqlite query save slow --service model --min-ms 5
+python tracetrellis.pyz --db demo.sqlite query run slow
+python tracetrellis.pyz --db demo.sqlite redact -o redacted.json --key user.email
+python tracetrellis.pyz --db demo.sqlite report baseline candidate -o comparison.html
+python tracetrellis.pyz --db demo.sqlite check --rules samples/rules.json --run candidate
+python tracetrellis.pyz --db demo.sqlite bundle pack -o investigation.zip
+python tracetrellis.pyz --db demo.sqlite bundle restore investigation.zip
+```
+
+## 中文上手
+
+需要 Python 3.11 或更新版本，无第三方依赖。下载本版 `tracetrellis.pyz`。执行上面的三条命令即可把两次模拟运行导入 SQLite 并查看。数据库路径可自行选择；缺失时间和状态保留为未知。`--help` 和子命令 `--help` 展示参数。
+
+## Native data
+
+A file is `{"format":"tracetrellis/1","spans":[...]}`. Each span requires nonempty `run_id`, `trace_id`, `span_id`, `service` and `name`. Optional `parent_id`, `start_ns`, `end_ns`, `status`, `attributes` and `events` are preserved. Events use `name`, optional `at_ns` and `attributes`. Native IDs are opaque strings, unique as `(run_id, trace_id, span_id)`. Unknown fields remain in stored span JSON. Times must be nonnegative integers; a known end cannot precede a known start.
+
+## Develop and reproduce
+
+```sh
+python scripts/build.py
+python -m unittest discover -s tests -v
+```
+
+Tests load `src` themselves. The zipapp builder uses sorted paths, stored ZIP entries and fixed timestamps. Rebuilding the same source on Python 3.11+ yields identical bytes. The archive includes samples and all resources required by this release, and runs from any directory. `python tracetrellis.pyz sample -o demo.json` writes the bundled synthetic sample. No telemetry or external assets.
+
+Source is split into dedicated modules, with responsibilities growing as features arrive. Each release adds one working behavior; earlier tags do not contain later features.
+
+## OTLP JSON scope
+
+Accepts OTLP/JSON files containing `resourceSpans[].scopeSpans[].spans[]`, lowercase/case-insensitive hex IDs, decimal-string nanoseconds, resource `service.name`, span attributes, events and status codes 0/1/2. Uses `--run NAME` for an OTLP import. AnyValue supports strings, booleans, int64 integers, finite numeric doubles, tagged bytesValue text, arrays and kvlist. Non-finite double strings are outside this file subset. This is a file reader, not an OTLP receiver: no protobuf, gzip, network ingestion, metrics, logs, links analysis or schema URL migration. Original OTLP span/resource/scope fields are retained inside native span `otlp` metadata. [Official JSON mapping](https://opentelemetry.io/docs/specs/otlp/#json-protobuf-encoding), [trace schema](https://github.com/open-telemetry/opentelemetry-proto/blob/main/opentelemetry/proto/trace/v1/trace.proto).
+
+## Local workbench
+
+Open `http://127.0.0.1:8765`. The service binds only to loopback, rejects other Host/Origin values, serves bundled assets and does not make external requests. All span text uses text nodes. Stop with Ctrl+C. Local database contents are readable by local processes; this is a personal workstation tool, not a multi-user service.
+
+## Measurement conventions
+
+Times are integer nanoseconds; missing endpoints remain unknown. Durations are never inferred from events. Percentiles use nearest rank over known durations; `known` and `unknown` counts disclose the denominator. Comparisons group by service and operation, keeping absent groups explicit.
+
+Token totals recognize `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` only. Nonnegative integer values are reported; incomplete pairs are partial, absent pairs unknown. No estimates or cost calculations.
+
+## Redaction boundary
+
+`redact` replaces values of named keys recursively in span attributes, event attributes and retained OTLP metadata. It also replaces span names, event names, status messages and OTLP free-text names/messages with `[redacted]`. IDs, run names, service names and other unknown native extension fields remain unchanged. It does not detect secrets automatically or scrub free text under unselected keys. Inspect the exported copy before sharing. The database is never modified.
+
+`check` exit codes: 0 all rules pass; 1 measured violation; 2 invalid rule/input or a required measurement is unknown. Rules support `max_errors` and `max_duration_ms`; an empty selection is indeterminate (2).
+
+Investigation ZIPs contain `spans.json`, `queries.json` and `manifest.json`. SHA-256 verifies each exact payload before any database write; duplicates, unknown files, oversized archives and mismatches are rejected. SHA-256 detects corruption, not authorship: anyone able to replace the manifest can forge a package. Imported spans and named queries commit in one transaction. Bundles contain full data; use redacted native JSON for sharing sensitive traces.
+
+## Release downloads
+
+- [v0.1.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.1.0/tracetrellis.pyz)
+- [v0.2.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.2.0/tracetrellis.pyz)
+- [v0.3.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.3.0/tracetrellis.pyz)
+- [v0.4.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.4.0/tracetrellis.pyz)
+- [v0.5.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.5.0/tracetrellis.pyz)
+- [v0.6.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.6.0/tracetrellis.pyz)
+- [v0.7.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.7.0/tracetrellis.pyz)
+- [v0.8.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.8.0/tracetrellis.pyz)
+- [v0.9.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.9.0/tracetrellis.pyz)
+- [v0.10.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.10.0/tracetrellis.pyz)
+- [v0.11.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.11.0/tracetrellis.pyz)
+- [v0.12.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.12.0/tracetrellis.pyz)
+- [v0.13.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.13.0/tracetrellis.pyz)
+- [v0.14.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.14.0/tracetrellis.pyz)
+- [v0.15.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.15.0/tracetrellis.pyz)
+- [v0.16.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.16.0/tracetrellis.pyz)
+- [v0.17.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.17.0/tracetrellis.pyz)
+- [v0.18.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.18.0/tracetrellis.pyz)
+- [v0.19.0](https://github.com/Veiluna/tracetrellis/releases/download/v0.19.0/tracetrellis.pyz)
+- [v1.0.0](https://github.com/Veiluna/tracetrellis/releases/download/v1.0.0/tracetrellis.pyz)
+
+## Workbench preview
+
+Actual Chromium capture using the bundled synthetic runs. The shared time axis shows concurrent spans; the selected failed span reports a Timeout exception.
+
+![Waterfall and failed span evidence](docs/workbench.png)
+
+Restore into a separate notebook to replay an investigation:
+
+```sh
+python tracetrellis.pyz --db restored.sqlite bundle restore investigation.zip
+```
+
+## Safe output files
+
+File-producing commands require a new output path. They reject existing files, hard links, symbolic links, the selected database and its `-wal`, `-shm` and `-journal` sidecars. Complete bytes are flushed to a temporary file and published with an exclusive hard link; a failed write leaves existing files untouched. The destination filesystem must support same-directory hard links. Choose a fresh filename for each export.
+
+Graph diagnostics use the complete stored run/trace graph, even when the list is filtered. Hidden existing parents do not become orphans.
+
+Cyclic parent ancestry makes self-time and its upper bound unknown; the result includes `cyclic_ancestry`.
+
+For upper-bound CI rules, a proven excess returns 1 even if other samples or rules are incomplete. Otherwise incomplete evidence returns 2. Decimal thresholds compare exactly without floating-point or context rounding; finite extreme exponents are supported, and unrepresentable or non-finite thresholds return 2.
+
+Investigation packing reads spans and saved queries within one SQLite read transaction, so replay represents a consistent notebook snapshot.

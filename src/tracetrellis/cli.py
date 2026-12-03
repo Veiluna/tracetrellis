@@ -69,6 +69,14 @@ def build_parser():
     pack.add_argument("-o", "--output", required=True)
     restore = bundles.add_parser("restore")
     restore.add_argument("file")
+    from .analysis import FEATURES
+    for command in ("analyze", "analyze-demo"):
+        analysis = commands.add_parser(command, help="Offline diagnostic catalogue")
+        analysis.add_argument("kind", choices=sorted(FEATURES))
+        analysis.add_argument("--run")
+        analysis.add_argument("--before")
+        analysis.add_argument("--after")
+        analysis.add_argument("--limit", type=int, default=10)
     return parser
 
 
@@ -87,8 +95,16 @@ def execute(args):
             return apply_bundle(store, spans, queries)
         finally:
             store.close()
+    if args.command == "analyze-demo":
+        from .analysis import analyze
+        from .model import native_document
+        spans = native_document(json.loads(files("tracetrellis").joinpath("samples/analysis-demo.json").read_text(encoding="utf-8")))
+        return analyze(spans, args.kind, run=args.run, before=args.before, after=args.after, limit=args.limit)
     store = Store(args.db)
     try:
+        if args.command == "analyze":
+            from .analysis import analyze
+            return analyze(store.spans(), args.kind, run=args.run, before=args.before, after=args.after, limit=args.limit)
         if args.command == "import":
             return store.add(load_file(args.file, args.run))
         if args.command == "list":

@@ -1,8 +1,44 @@
-# TraceTrellis
+# TraceTrellis v1.1.0
+
+**Run inventory / 运行目录** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+
+## Run this version / 立即运行本版
+
+[Download v1.1.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.1.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+
+The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
+
+```sh
+python tracetrellis.pyz analyze-demo runs
+```
+
+Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
+2 runs, 10 spans; 1 unknown duration. / 2次运行、10条span，1条时长未知。
+
+Verified output excerpt / 已验证输出片段：
+
+```text
+[{"run_id":"baseline","spans":7,"traces":2,"services":["gateway","model","search","worker"],"known_duration":6,"unknown_duration":1},{"run_id":"candidate","spans":3,"traces":1,"services":["gateway","model","search"],"known_duration":3,"unknown_duration":0}]
+```
+
+Second step / 第二步：
+
+```sh
+python tracetrellis.pyz --db demo.sqlite analyze runs
+```
+
+Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
+
+先用 `sample -o demo.json` 和 `--db demo.sqlite import demo.json` 导入。`--run` 限定所选运行；跨运行对比需同时保留两个运行。缺失测量保留未知；空选区返回空目录。
+
+## Cumulative analysis catalogue / 累计诊断目录
+
+- `runs`: Run inventory / 运行目录
+
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**v1.0.0 — Verified investigation bundles**
+**Previous v1.0.0 capabilities — Verified investigation bundles**
 
 [Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v1.0.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
