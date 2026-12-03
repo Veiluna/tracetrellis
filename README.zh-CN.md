@@ -1,6 +1,6 @@
-# TraceTrellis v3.0.0 — Portable audit comparison / 离线审计对比
+# TraceTrellis v3.1.0 — Error count changes / 错误计数变化
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.0.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.1.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -25,7 +25,8 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "section": "errors",
     "comparable": true,
     "reason": null,
-    "matched_delta": 0
+    "matched_delta": 0,
+    "errors_delta": 1
   }
 }
 ```

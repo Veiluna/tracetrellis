@@ -130,3 +130,5 @@ def compare_receipts(before, after):
 
 
 METRICS = {}
+
+METRICS["errors_delta"] = lambda a, b: b["errors"] - a["errors"]

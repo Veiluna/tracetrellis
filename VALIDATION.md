@@ -1,3 +1,3 @@
-# Validation v3.0.0
+# Validation v3.1.0
 
-Python 3.11.17 and 3.14.7 each passed 118 tests. Ruff passed on all changed Python files. Both interpreters built the same standalone SHA256 `26dde6c034c790f26e1c5827e2a0c313f9fd49c9375614992b800f2ae79d9d36`. Both ran the bundled demo from an empty directory. The standalone CLI also saved and read local artifacts. Final regression, build and workflow logs are under the private round2 and e2e records.
+Python 3.11.17 and 3.14.7 each passed 120 tests. Ruff passed on all changed Python files. Both interpreters built the same standalone SHA256 `48dc8c5b847b27dbb024b7e76287cdc4b4313b2328d5215cc19cff1a31a01242`. Both ran the bundled demo from an empty directory. The standalone CLI also saved and read local artifacts. Final regression, build and workflow logs are under the private round2 and e2e records.
