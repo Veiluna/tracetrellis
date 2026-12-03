@@ -16,7 +16,7 @@ def parents(spans):
     return [
         (index.get((s["run_id"], s["trace_id"], s.get("parent_id"))), s)
         for s in spans
-        if s.get("parent_id")
+        if s.get("parent_id") and s["parent_id"] != s["span_id"]
     ]
 
 
@@ -115,10 +115,20 @@ def orphans(spans, **options):
     ]
 
 
+def leaves(spans, **options):
+    used = {key(parent) for parent, child in parents(spans) if parent is not None}
+    return [
+        identity(s) | {"service": s["service"], "name": s["name"]}
+        for s in spans
+        if key(s) not in used
+    ]
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
     "edges": edges,
     "roots": roots,
     "orphans": orphans,
+    "leaves": leaves,
 }

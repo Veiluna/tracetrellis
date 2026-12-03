@@ -1,30 +1,30 @@
-# TraceTrellis v1.5.0
+# TraceTrellis v1.6.0
 
-**Unresolved parent references / 未解析父引用** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Leaf span inventory / 叶子 span 目录** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.5.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.5.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.6.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.6.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo orphans
+python tracetrellis.pyz analyze-demo leaves
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-1 orphans records from 10 imported synthetic spans. / 从10条已导入合成span生成1条orphans记录。
+8 leaves records from 10 imported synthetic spans. / 从10条已导入合成span生成8条leaves记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"run_id":"baseline","trace_id":"trace-02","span_id":"orphan","missing_parent":"missing-parent"}]
+[{"run_id":"baseline","trace_id":"trace-01","span_id":"early","service":"worker","name":"prepare"},{"run_id":"baseline","trace_id":"trace-01","span_id":"model","service":"model","name":"complete"},{"run_id":"baseline","trace_id":"trace-01","span_id":"search","service":"search","name":"retrieve"},{"run_id":"baseline","trace_id":"trace-01","span_id":"search-again","service":"search","name":"retrieve"},{"run_id":"baseline","trace_id":"trace-01","span_id":"unknown","service":"worker","name":"background"},{"run_id":"baseline","trace_id":"trace-02","span_id":"orphan","service":"worker","name":"detached"},{"run_id":"candidate","trace_id":"trace-01","span_id":"model","service":"model","name":"complete"},{"run_id":"candidate","trace_id":"trace-01","span_id":"search","service":"search","name":"retrieve"}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze orphans
+python tracetrellis.pyz --db demo.sqlite analyze leaves
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -38,6 +38,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `edges`: Cross-service call edges / 跨服务调用边
 - `roots`: Root span inventory / 根 span 目录
 - `orphans`: Unresolved parent references / 未解析父引用
+- `leaves`: Leaf span inventory / 叶子 span 目录
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.

@@ -1,9 +1,9 @@
-# v1.5.0 — Unresolved parent references
+# v1.6.0 — Leaf span inventory
 
-新增：未解析父引用。本版新增独立分析 `orphans`，保留此前所有命令与分析。
+新增：叶子 span 目录。本版新增独立分析 `leaves`，保留此前所有命令与分析。
 
-New behavior: Unresolved parent references. Evidence is offline and synthetic where demonstrated; no network calls or arbitrary code evaluation.
+New behavior: Leaf span inventory. Evidence is offline and synthetic where demonstrated; no network calls or arbitrary code evaluation.
 
-Acceptance test added and observed failing before implementation. Python 3.11.7 and 3.14.7 cumulative suites passed (54 / 54 tests). PYZ builds identical across interpreters. Isolated download demo succeeded on both.
+Acceptance test added and observed failing before implementation. Python 3.11.7 and 3.14.7 cumulative suites passed (57 / 57 tests). PYZ builds identical across interpreters. Isolated download demo succeeded on both.
 
-SHA256 `4748b4d5e2899cc292c2739277e34db5822c6fc5ca52b5258c8aca543cb384c7`. Independent review required before publication.
+SHA256 `cde7dee354e9b92657aa4f38080e5c1e780f6db2e5c969b844a48e248c4a8708`. Independent review required before publication.
