@@ -1,6 +1,6 @@
-# TraceTrellis v3.4.0 — Operation set changes / 操作增删
+# TraceTrellis v3.5.0 — Maximum known duration changes / 最大已知耗时变化
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.4.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.5.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -33,19 +33,10 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
       "removed": []
     },
     "operations": {
-      "added": [
-        [
-          "api",
-          "new-operation"
-        ]
-      ],
-      "removed": [
-        [
-          "api",
-          "request"
-        ]
-      ]
-    }
+      "added": [],
+      "removed": []
+    },
+    "max_delta_ns": 100
   }
 }
 ```

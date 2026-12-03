@@ -147,3 +147,8 @@ METRICS["operations"] = lambda a, b: {
     "added": sorted(set(map(tuple, b["operations"])) - set(map(tuple, a["operations"]))),
     "removed": sorted(set(map(tuple, a["operations"])) - set(map(tuple, b["operations"]))),
 }
+
+
+METRICS["max_delta_ns"] = lambda a, b: (
+    None if a["max_ns"] is None or b["max_ns"] is None else b["max_ns"] - a["max_ns"]
+)

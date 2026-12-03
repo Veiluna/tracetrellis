@@ -13,19 +13,10 @@
         "removed": []
       },
       "operations": {
-        "added": [
-          [
-            "api",
-            "new-operation"
-          ]
-        ],
-        "removed": [
-          [
-            "api",
-            "request"
-          ]
-        ]
-      }
+        "added": [],
+        "removed": []
+      },
+      "max_delta_ns": 100
     },
     {
       "section": "overview",
@@ -39,19 +30,10 @@
         "removed": []
       },
       "operations": {
-        "added": [
-          [
-            "api",
-            "new-operation"
-          ]
-        ],
-        "removed": [
-          [
-            "api",
-            "request"
-          ]
-        ]
-      }
+        "added": [],
+        "removed": []
+      },
+      "max_delta_ns": 100
     }
   ],
   "raw_values_included": false

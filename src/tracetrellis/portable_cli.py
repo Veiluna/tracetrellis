@@ -204,7 +204,7 @@ def main(argv):
                 values[0][0]["status"] = "error"
             else:
                 values[0]["rules"][0]["response"]["status"] = 500
-            values[0][0]["name"] = "new-operation"
+            values[0][0]["end_ns"] = 200
             after = save_receipt(execute_plan(*values))
         else:
             before, after = read(args.before), read(args.after)
