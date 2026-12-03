@@ -1,30 +1,30 @@
-# TraceTrellis v1.13.0
+# TraceTrellis v1.14.0
 
-**Missing duration evidence / 缺失时长证据** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Operation latency percentiles / 操作时长分位数** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.13.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.13.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.14.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.14.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo unknown-durations
+python tracetrellis.pyz analyze-demo operation-latency
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-1 unknown-durations records from 10 imported synthetic spans. / 从10条已导入合成span生成1条unknown-durations记录。
+6 operation-latency records from 10 imported synthetic spans. / 从10条已导入合成span生成6条operation-latency记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"run_id":"baseline","trace_id":"trace-01","span_id":"unknown","missing":["start_ns","end_ns"]}]
+[{"service":"gateway","name":"POST /answer","known":2,"unknown":0,"p50_ns":120000000,"p95_ns":160000000},{"service":"model","name":"complete","known":2,"unknown":0,"p50_ns":80000000,"p95_ns":120000000},{"service":"search","name":"retrieve","known":3,"unknown":0,"p50_ns":40000000,"p95_ns":40000000},{"service":"worker","name":"background","known":0,"unknown":1,"p50_ns":null,"p95_ns":null},{"service":"worker","name":"detached","known":1,"unknown":0,"p50_ns":5000000,"p95_ns":5000000},{"service":"worker","name":"prepare","known":1,"unknown":0,"p50_ns":20000000,"p95_ns":20000000}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze unknown-durations
+python tracetrellis.pyz --db demo.sqlite analyze operation-latency
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -46,6 +46,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `operation-errors`: Errors by operation / 按操作统计错误
 - `status-coverage`: Status measurement coverage / 状态测量覆盖率
 - `unknown-durations`: Missing duration evidence / 缺失时长证据
+- `operation-latency`: Operation latency percentiles / 操作时长分位数
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.

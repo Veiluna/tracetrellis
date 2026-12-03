@@ -1,6 +1,6 @@
 """Offline diagnostics over imported spans; no inferred measurements."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 
 from .errors import TraceError
 from .graph import forest, key
@@ -184,6 +184,26 @@ def unknown_durations(spans, **options):
     ]
 
 
+def operation_latency(spans, **options):
+    groups = defaultdict(list)
+    for span in spans:
+        groups[(span["service"], span["name"])].append(duration_ns(span))
+    result = []
+    for (service, name), values in sorted(groups.items()):
+        known = [v for v in values if v is not None]
+        result.append(
+            {
+                "service": service,
+                "name": name,
+                "known": len(known),
+                "unknown": len(values) - len(known),
+                "p50_ns": percentile(known, 50),
+                "p95_ns": percentile(known, 95),
+            }
+        )
+    return result
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -198,4 +218,5 @@ FEATURES = {
     "operation-errors": operation_errors,
     "status-coverage": status_coverage,
     "unknown-durations": unknown_durations,
+    "operation-latency": operation_latency,
 }
