@@ -120,3 +120,11 @@ def run_selector(value):
 
 SELECTORS["run"] = run_selector
 FILTERS["run"] = lambda span, value: span["run_id"] == value
+
+
+def service_selector(value):
+    named(value, "service")
+
+
+SELECTORS["service"] = service_selector
+FILTERS["service"] = lambda span, value: span["service"] == value
