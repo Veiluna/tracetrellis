@@ -7,7 +7,15 @@
       "reason": null,
       "matched_delta": 0,
       "errors_delta": 1,
-      "unknown_delta": 1
+      "unknown_delta": 0,
+      "services": {
+        "added": [
+          "new-worker"
+        ],
+        "removed": [
+          "api"
+        ]
+      }
     },
     {
       "section": "overview",
@@ -15,7 +23,15 @@
       "reason": null,
       "matched_delta": 0,
       "errors_delta": 1,
-      "unknown_delta": 1
+      "unknown_delta": 0,
+      "services": {
+        "added": [
+          "new-worker"
+        ],
+        "removed": [
+          "api"
+        ]
+      }
     }
   ],
   "raw_values_included": false

@@ -135,3 +135,9 @@ METRICS["errors_delta"] = lambda a, b: b["errors"] - a["errors"]
 
 
 METRICS["unknown_delta"] = lambda a, b: b["unknown_duration"] - a["unknown_duration"]
+
+
+METRICS["services"] = lambda a, b: {
+    "added": sorted(set(b["services"]) - set(a["services"])),
+    "removed": sorted(set(a["services"]) - set(b["services"])),
+}
