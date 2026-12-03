@@ -3,7 +3,7 @@
 from collections import Counter
 
 from .errors import TraceError
-from .graph import key
+from .graph import forest, key
 from .model import duration_ns, validate_span
 
 
@@ -132,6 +132,17 @@ def repeats(spans, **options):
     )
 
 
+def depths(spans, **options):
+    nodes = forest(spans)["nodes"]
+    known = [n for n in nodes if n["depth"] is not None and n["orphan_ancestor"] is None]
+    tally = Counter(n["depth"] for n in known)
+    return {
+        "depths": [{"depth": d, "spans": n} for d, n in sorted(tally.items())],
+        "known": len(known),
+        "unknown": len(nodes) - len(known),
+    }
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -140,4 +151,5 @@ FEATURES = {
     "orphans": orphans,
     "leaves": leaves,
     "repeats": repeats,
+    "depths": depths,
 }
