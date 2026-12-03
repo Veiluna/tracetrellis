@@ -1,12 +1,3 @@
-# v1.20.0 validation
+# Validation v2.0.0
 
-- Acceptance introduced before implementation; preceding implementation failed it.
-- Python 3.11.7: 86 cumulative tests passed.
-- Python 3.14.7: 86 cumulative tests passed.
-- Cross-interpreter reproducible PYZ: identical SHA256 `7df7acc8bb75a9a18c214676d12eb7f12738f8cf752cbd7130f08392e9610906`.
-- Download-only empty-directory demo ran on both interpreters, parsed as JSON and created no other files.
-- CLI: `python tracetrellis.pyz analyze-demo handoff`.
-- Independent fresh-session review pending.
-
-- Ruff check passed for all new analysis code and cumulative acceptance tests.
-- Demo uses dedicated invented analysis fixtures; prior sample/demo commands retained.
+Python 3.11.17: 90 cumulative tests; Python 3.14.7: 90 cumulative tests. Ruff passed. Both interpreter builds are byte-identical: `363121d259f6655b8801e5804fa675c1569a378c358eecf7d997ceca7c032d05`. Both single-pyz empty-directory demos passed. Accepted independent-review regression tests passed; full logs use review-python suffix. Implementation test record; release follows independent review.

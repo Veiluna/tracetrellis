@@ -1,0 +1,114 @@
+"""Portable diagnostic playbooks over explicit imported evidence."""
+
+import copy
+import hashlib
+
+from .analysis import analyze
+from .errors import TraceError
+from .model import canonical, duration_ns, validate_span
+
+
+def digest(value):
+    return hashlib.sha256(canonical(value).encode("utf-8")).hexdigest()
+
+
+def named(value, field):
+    if not isinstance(value, str) or not value.strip():
+        raise TraceError(field + " must be a nonempty string")
+
+
+def validate_plan(plan):
+    canonical(plan)
+    if not isinstance(plan, dict) or set(plan) != {"name", "sections"}:
+        raise TraceError("playbook needs name and sections only")
+    named(plan["name"], "name")
+    if not isinstance(plan["sections"], list) or not plan["sections"]:
+        raise TraceError("sections must be a nonempty array")
+    seen = set()
+    for section in plan["sections"]:
+        if not isinstance(section, dict) or set(section) - ({"name", "analysis"} | set(SELECTORS)):
+            raise TraceError("unknown section field")
+        named(section.get("name"), "section.name")
+        if section["name"] in seen:
+            raise TraceError("duplicate section name")
+        seen.add(section["name"])
+        # Pair comparisons need explicit runs and are outside a single selection.
+        from .analysis import FEATURES
+
+        if section.get("analysis") not in set(FEATURES) - {"dependency-diff"}:
+            raise TraceError("unsupported section analysis")
+        for field, validator in SELECTORS.items():
+            if field in section:
+                validator(section[field])
+    return copy.deepcopy(plan)
+
+
+def execute_plan(spans, plan):
+    plan = validate_plan(plan)
+    checked = [validate_span(s) for s in spans]
+    # analyze validates identities across the complete input before selection.
+    analyze(checked, "runs")
+    sections = []
+    for section in plan["sections"]:
+        context = [s for s in checked if "run" not in section or s["run_id"] == section["run"]]
+        rows = checked
+        for field, predicate in FILTERS.items():
+            if field in section:
+                rows = [s for s in rows if predicate(s, section[field])]
+        measured = [duration_ns(s) for s in rows if duration_ns(s) is not None]
+        summary = {
+            "matched": len(rows),
+            "errors": sum(s.get("status") == "error" for s in rows),
+            "error_identities": sorted(
+                digest([s["run_id"], s["trace_id"], s["span_id"]])
+                for s in rows
+                if s.get("status") == "error"
+            ),
+            "unknown_duration": len(rows) - len(measured),
+            "services": sorted({s["service"] for s in rows}),
+            "operations": sorted({(s["service"], s["name"]) for s in rows}),
+            "max_ns": max(measured) if measured else None,
+            "known_status": sum(s.get("status") in ("ok", "error", "unset") for s in rows),
+        }
+        for field, aggregate in AGGREGATES.items():
+            summary[field] = aggregate(rows)
+        topology = section["analysis"] in {
+            "fanout",
+            "edges",
+            "roots",
+            "orphans",
+            "leaves",
+            "depths",
+            "children",
+            "overflows",
+            "handoff",
+        }
+        diagnostic_rows = context if topology else rows
+        sections.append(
+            {
+                "name": section["name"],
+                "config": section,
+                "scope_runs": [section["run"]]
+                if "run" in section
+                else sorted({s["run_id"] for s in checked}),
+                "summary": summary,
+                "diagnostic_scope": {
+                    "kind": "complete run context" if topology else "selected spans",
+                    "span_count": len(diagnostic_rows),
+                },
+                "diagnostic": analyze(diagnostic_rows, section["analysis"])["data"],
+            }
+        )
+    result = {
+        "format": "tracetrellis-playbook/1",
+        "name": plan["name"],
+        "source": "offline imported evidence",
+        "sections": sections,
+    }
+    result["integrity_sha256"] = digest(result)
+    return result
+
+
+SELECTORS = {}
+FILTERS = {}
+AGGREGATES = {}

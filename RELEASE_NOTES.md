@@ -1,9 +1,7 @@
-# v1.20.0 — On-call handoff summary
+# v2.0.0
 
-新增：值班交接摘要。本版新增独立分析 `handoff`，保留此前所有命令与分析。
+Adds portable-playbook to the portable trace playbook and audit workflow.
 
-New behavior: On-call handoff summary. Evidence is offline and synthetic where demonstrated; no network calls or arbitrary code evaluation.
+# Validation v2.0.0
 
-Acceptance test added and observed failing before implementation. Python 3.11.7 and 3.14.7 cumulative suites passed (86 / 86 tests). PYZ builds identical across interpreters. Isolated download demo succeeded on both.
-
-SHA256 `7df7acc8bb75a9a18c214676d12eb7f12738f8cf752cbd7130f08392e9610906`. Independent review required before publication.
+Python 3.11.17: 90 cumulative tests; Python 3.14.7: 90 cumulative tests. Ruff passed. Both interpreter builds are byte-identical: `363121d259f6655b8801e5804fa675c1569a378c358eecf7d997ceca7c032d05`. Both single-pyz empty-directory demos passed. Accepted independent-review regression tests passed; full logs use review-python suffix. Implementation test record; release follows independent review.

@@ -1,0 +1,136 @@
+{
+  "format": "tracetrellis-playbook/1",
+  "name": "Portable incident checklist",
+  "source": "offline imported evidence",
+  "sections": [
+    {
+      "name": "overview",
+      "config": {
+        "name": "overview",
+        "analysis": "runs"
+      },
+      "scope_runs": [
+        "synthetic"
+      ],
+      "summary": {
+        "matched": 2,
+        "errors": 1,
+        "error_identities": [
+          "df7b5d73229e1efc21bc434f2bd4543535f4ff020d0199443ecd2f56c8d46aa4"
+        ],
+        "unknown_duration": 1,
+        "services": [
+          "api",
+          "worker"
+        ],
+        "operations": [
+          [
+            "api",
+            "request"
+          ],
+          [
+            "worker",
+            "prepare"
+          ]
+        ],
+        "max_ns": 100,
+        "known_status": 2
+      },
+      "diagnostic_scope": {
+        "kind": "selected spans",
+        "span_count": 2
+      },
+      "diagnostic": [
+        {
+          "run_id": "synthetic",
+          "spans": 2,
+          "traces": 1,
+          "services": [
+            "api",
+            "worker"
+          ],
+          "known_duration": 1,
+          "unknown_duration": 1
+        }
+      ]
+    },
+    {
+      "name": "errors",
+      "config": {
+        "name": "errors",
+        "analysis": "handoff"
+      },
+      "scope_runs": [
+        "synthetic"
+      ],
+      "summary": {
+        "matched": 2,
+        "errors": 1,
+        "error_identities": [
+          "df7b5d73229e1efc21bc434f2bd4543535f4ff020d0199443ecd2f56c8d46aa4"
+        ],
+        "unknown_duration": 1,
+        "services": [
+          "api",
+          "worker"
+        ],
+        "operations": [
+          [
+            "api",
+            "request"
+          ],
+          [
+            "worker",
+            "prepare"
+          ]
+        ],
+        "max_ns": 100,
+        "known_status": 2
+      },
+      "diagnostic_scope": {
+        "kind": "complete run context",
+        "span_count": 2
+      },
+      "diagnostic": {
+        "runs": [
+          {
+            "run_id": "synthetic",
+            "spans": 2,
+            "traces": 1,
+            "services": [
+              "api",
+              "worker"
+            ],
+            "known_duration": 1,
+            "unknown_duration": 1
+          }
+        ],
+        "dependencies": {
+          "edges": [],
+          "unresolved_parent_spans": 0
+        },
+        "errors": [
+          {
+            "service": "worker",
+            "count": 1
+          }
+        ],
+        "duration_unknown": 1,
+        "graph": {
+          "depths": [
+            {
+              "depth": 0,
+              "spans": 2
+            }
+          ],
+          "known": 2,
+          "unknown": 0
+        },
+        "raw_attributes_included": false,
+        "raw_events_included": false,
+        "measurement": "imported evidence only; no live service measurement"
+      }
+    }
+  ],
+  "integrity_sha256": "aefd4d6d74caabb3a0099100a5c63e8dd665bbe8dd0135ef24027393aefd41f8"
+}
