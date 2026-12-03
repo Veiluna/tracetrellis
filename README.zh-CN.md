@@ -1,30 +1,30 @@
-# TraceTrellis v1.10.0
+# TraceTrellis v1.11.0
 
-**Errors by service / 按服务统计错误** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Errors by operation / 按操作统计错误** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.10.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.10.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.11.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.11.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo service-errors
+python tracetrellis.pyz analyze-demo operation-errors
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-3 service-errors records from 10 imported synthetic spans. / 从10条已导入合成span生成3条service-errors记录。
+3 operation-errors records from 10 imported synthetic spans. / 从10条已导入合成span生成3条operation-errors记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"service":"gateway","count":1},{"service":"model","count":1},{"service":"worker","count":1}]
+[{"service":"gateway","name":"POST /answer","count":1},{"service":"model","name":"complete","count":1},{"service":"worker","name":"prepare","count":1}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze service-errors
+python tracetrellis.pyz --db demo.sqlite analyze operation-errors
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -43,6 +43,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `depths`: Parent depth distribution / 父链深度分布
 - `children`: Direct-child ranking / 直接子调用排名
 - `service-errors`: Errors by service / 按服务统计错误
+- `operation-errors`: Errors by operation / 按操作统计错误
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
