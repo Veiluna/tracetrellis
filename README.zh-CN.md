@@ -1,30 +1,30 @@
-# TraceTrellis v1.11.0
+# TraceTrellis v1.12.0
 
-**Errors by operation / 按操作统计错误** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Status measurement coverage / 状态测量覆盖率** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.11.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.11.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.12.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.12.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo operation-errors
+python tracetrellis.pyz analyze-demo status-coverage
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-3 operation-errors records from 10 imported synthetic spans. / 从10条已导入合成span生成3条operation-errors记录。
+4 status-coverage records from 10 imported synthetic spans. / 从10条已导入合成span生成4条status-coverage记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"service":"gateway","name":"POST /answer","count":1},{"service":"model","name":"complete","count":1},{"service":"worker","name":"prepare","count":1}]
+[{"service":"gateway","total":2,"recognized":2,"unknown":0,"coverage":1.0},{"service":"model","total":2,"recognized":2,"unknown":0,"coverage":1.0},{"service":"search","total":3,"recognized":3,"unknown":0,"coverage":1.0},{"service":"worker","total":3,"recognized":1,"unknown":2,"coverage":0.3333333333333333}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze operation-errors
+python tracetrellis.pyz --db demo.sqlite analyze status-coverage
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -44,6 +44,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `children`: Direct-child ranking / 直接子调用排名
 - `service-errors`: Errors by service / 按服务统计错误
 - `operation-errors`: Errors by operation / 按操作统计错误
+- `status-coverage`: Status measurement coverage / 状态测量覆盖率
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.

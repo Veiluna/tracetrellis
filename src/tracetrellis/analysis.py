@@ -159,6 +159,23 @@ def operation_errors(spans, **options):
     return counts([s for s in spans if s.get("status") == "error"], ("service", "name"))
 
 
+def status_coverage(spans, **options):
+    result = []
+    for service in sorted({s["service"] for s in spans}):
+        rows = [s for s in spans if s["service"] == service]
+        known = sum(s.get("status") in ("ok", "error", "unset") for s in rows)
+        result.append(
+            {
+                "service": service,
+                "total": len(rows),
+                "recognized": known,
+                "unknown": len(rows) - known,
+                "coverage": known / len(rows),
+            }
+        )
+    return result
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -171,4 +188,5 @@ FEATURES = {
     "children": children,
     "service-errors": service_errors,
     "operation-errors": operation_errors,
+    "status-coverage": status_coverage,
 }
