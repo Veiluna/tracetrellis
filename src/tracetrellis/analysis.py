@@ -151,6 +151,10 @@ def children(spans, **options):
     )
 
 
+def service_errors(spans, **options):
+    return counts([s for s in spans if s.get("status") == "error"], ("service",))
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -161,4 +165,5 @@ FEATURES = {
     "repeats": repeats,
     "depths": depths,
     "children": children,
+    "service-errors": service_errors,
 }

@@ -1,30 +1,30 @@
-# TraceTrellis v1.9.0
+# TraceTrellis v1.10.0
 
-**Direct-child ranking / 直接子调用排名** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Errors by service / 按服务统计错误** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.9.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.9.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.10.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.10.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo children
+python tracetrellis.pyz analyze-demo service-errors
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-10 children records from 10 imported synthetic spans. / 从10条已导入合成span生成10条children记录。
+3 service-errors records from 10 imported synthetic spans. / 从10条已导入合成span生成3条service-errors记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"run_id":"baseline","trace_id":"trace-01","span_id":"root","children":5},{"run_id":"candidate","trace_id":"trace-01","span_id":"root","children":2},{"run_id":"baseline","trace_id":"trace-01","span_id":"early","children":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"model","children":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"search","children":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"search-again","children":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"unknown","children":0},{"run_id":"baseline","trace_id":"trace-02","span_id":"orphan","children":0},{"run_id":"candidate","trace_id":"trace-01","span_id":"model","children":0},{"run_id":"candidate","trace_id":"trace-01","span_id":"search","children":0}]
+[{"service":"gateway","count":1},{"service":"model","count":1},{"service":"worker","count":1}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze children
+python tracetrellis.pyz --db demo.sqlite analyze service-errors
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -42,11 +42,12 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `repeats`: Repeated-operation hotspots / 重复操作热点
 - `depths`: Parent depth distribution / 父链深度分布
 - `children`: Direct-child ranking / 直接子调用排名
+- `service-errors`: Errors by service / 按服务统计错误
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
 
-**Previous v1.0.0 capabilities — Verified investigation bundles**
+**v1.0.0 — Verified investigation bundles**
 
 [Download this version](https://github.com/Veiluna/tracetrellis/releases/download/v1.0.0/tracetrellis.pyz) · [All releases](https://github.com/Veiluna/tracetrellis/releases)
 
