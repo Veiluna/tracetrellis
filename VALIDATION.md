@@ -1,11 +1,11 @@
-# v1.19.0 validation
+# v1.20.0 validation
 
 - Acceptance introduced before implementation; preceding implementation failed it.
-- Python 3.11.7: 84 cumulative tests passed.
-- Python 3.14.7: 84 cumulative tests passed.
-- Cross-interpreter reproducible PYZ: identical SHA256 `f6b6652e55752bce628c25af5e76b56b95dc59c2e71b090440d7d0ef5607cbbb`.
+- Python 3.11.7: 86 cumulative tests passed.
+- Python 3.14.7: 86 cumulative tests passed.
+- Cross-interpreter reproducible PYZ: identical SHA256 `7df7acc8bb75a9a18c214676d12eb7f12738f8cf752cbd7130f08392e9610906`.
 - Download-only empty-directory demo ran on both interpreters, parsed as JSON and created no other files.
-- CLI: `python tracetrellis.pyz analyze-demo dependency-diff --before baseline --after candidate`.
+- CLI: `python tracetrellis.pyz analyze-demo handoff`.
 - Independent fresh-session review pending.
 
 - Ruff check passed for all new analysis code and cumulative acceptance tests.

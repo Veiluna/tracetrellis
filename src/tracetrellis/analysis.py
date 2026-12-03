@@ -354,6 +354,19 @@ def dependency_diff(spans, **options):
     }
 
 
+def handoff(spans, **options):
+    return {
+        "runs": runs(spans),
+        "dependencies": edges(spans),
+        "errors": service_errors(spans),
+        "duration_unknown": len(unknown_durations(spans)),
+        "graph": depths(spans),
+        "raw_attributes_included": False,
+        "raw_events_included": False,
+        "measurement": "imported evidence only; no live service measurement",
+    }
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -374,4 +387,5 @@ FEATURES = {
     "gaps": gaps,
     "overflows": overflows,
     "dependency-diff": dependency_diff,
+    "handoff": handoff,
 }

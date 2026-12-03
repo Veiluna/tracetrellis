@@ -1,30 +1,30 @@
-# TraceTrellis v1.19.0
+# TraceTrellis v1.20.0
 
-**Cross-run dependency comparison / 跨运行依赖比较** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**On-call handoff summary / 值班交接摘要** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.19.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.19.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.20.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.20.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo dependency-diff --before baseline --after candidate
+python tracetrellis.pyz analyze-demo handoff
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-The JSON reports measured synthetic evidence and explicit unknowns. / JSON给出实际合成证据并保留未知项。
+2 runs; 1 unknown duration; attribute values and raw events excluded. / 汇总2次运行，1条时长未知，不含属性值和原始事件。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"measurement":"observed edges only; absence does not prove dependency removal","before":{"run":"baseline","span_count":7,"unresolved_parent_spans":1,"self_parent_spans":0},"after":{"run":"candidate","span_count":3,"unresolved_parent_spans":0,"self_parent_spans":0},"edges":[{"from":"gateway","to":"model","before_observed":1,"after_observed":1,"delta_observed":0,"observation":"both"},{"from":"gateway","to":"search","before_observed":2,"after_observed":1,"delta_observed":-1,"observation":"both"},{"from":"gateway","to":"worker","before_observed":2,"after_observed":0,"delta_observed":-2,"observation":"before_only"}]}
+{"runs":[{"run_id":"baseline","spans":7,"traces":2,"services":["gateway","model","search","worker"],"known_duration":6,"unknown_duration":1},{"run_id":"candidate","spans":3,"traces":1,"services":["gateway","model","search"],"known_duration":3,"unknown_duration":0}],"dependencies":{"edges":[{"from":"gateway","to":"model","calls":2},{"from":"gateway","to":"search","calls":3},{"from":"gateway","to":"worker","calls":2}],"unresolved_parent_spans":1},"errors":[{"service":"gateway","count":1},{"service":"model","count":1},{"service":"worker","count":1}],"duration_unknown":1,"graph":{"depths":[{"depth":0,"spans":2},{"depth":1,"spans":7}],"known":9,"unknown":1},"raw_attributes_included":false,"raw_events_included":false,"measurement":"imported evidence only; no live service measurement"}
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze dependency-diff --before baseline --after candidate
+python tracetrellis.pyz --db demo.sqlite analyze handoff
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -52,6 +52,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `gaps`: Known positive call gaps / 已知调用正间隔
 - `overflows`: Parent-child interval overflow / 父子区间溢出
 - `dependency-diff`: Cross-run dependency comparison / 跨运行依赖比较
+- `handoff`: On-call handoff summary / 值班交接摘要
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
