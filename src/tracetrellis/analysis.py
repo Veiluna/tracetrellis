@@ -124,6 +124,14 @@ def leaves(spans, **options):
     ]
 
 
+def repeats(spans, **options):
+    rows = counts(spans, ("run_id", "trace_id", "service", "name"))
+    return sorted(
+        (r for r in rows if r["count"] > 1),
+        key=lambda r: (-r["count"], r["run_id"], r["trace_id"], r["service"], r["name"]),
+    )
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -131,4 +139,5 @@ FEATURES = {
     "roots": roots,
     "orphans": orphans,
     "leaves": leaves,
+    "repeats": repeats,
 }
