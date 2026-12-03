@@ -1,30 +1,30 @@
-# TraceTrellis v1.18.0
+# TraceTrellis v1.19.0
 
-**Parent-child interval overflow / 父子区间溢出** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Cross-run dependency comparison / 跨运行依赖比较** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.18.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.18.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.19.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.19.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo overflows
+python tracetrellis.pyz analyze-demo dependency-diff --before baseline --after candidate
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-2 parent-child interval overflows; 1 pairs unknown. / 2条父子区间溢出，1对时长未知。
+The JSON reports measured synthetic evidence and explicit unknowns. / JSON给出实际合成证据并保留未知项。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"overflows":[{"run_id":"baseline","trace_id":"trace-01","span_id":"early","parent_id":"root","before_ns":10000000,"after_ns":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"search-again","parent_id":"root","before_ns":0,"after_ns":20000000}],"unknown_pairs":1,"unresolved_parents":1}
+{"measurement":"observed edges only; absence does not prove dependency removal","before":{"run":"baseline","span_count":7,"unresolved_parent_spans":1,"self_parent_spans":0},"after":{"run":"candidate","span_count":3,"unresolved_parent_spans":0,"self_parent_spans":0},"edges":[{"from":"gateway","to":"model","before_observed":1,"after_observed":1,"delta_observed":0,"observation":"both"},{"from":"gateway","to":"search","before_observed":2,"after_observed":1,"delta_observed":-1,"observation":"both"},{"from":"gateway","to":"worker","before_observed":2,"after_observed":0,"delta_observed":-2,"observation":"before_only"}]}
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze overflows
+python tracetrellis.pyz --db demo.sqlite analyze dependency-diff --before baseline --after candidate
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -51,6 +51,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `concurrency`: Half-open span overlap peaks / 半开区间并发峰值
 - `gaps`: Known positive call gaps / 已知调用正间隔
 - `overflows`: Parent-child interval overflow / 父子区间溢出
+- `dependency-diff`: Cross-run dependency comparison / 跨运行依赖比较
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.

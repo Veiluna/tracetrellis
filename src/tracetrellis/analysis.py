@@ -300,6 +300,60 @@ def overflows(spans, **options):
     return {"overflows": result, "unknown_pairs": unknown, "unresolved_parents": unresolved}
 
 
+def dependency_diff(spans, **options):
+    before, after = options["before"], options["after"]
+    if (
+        not isinstance(before, str)
+        or not before
+        or not isinstance(after, str)
+        or not after
+        or before == after
+    ):
+        raise TraceError("dependency-diff needs distinct --before and --after run names")
+    available = {s["run_id"] for s in spans}
+    if before not in available or after not in available:
+        raise TraceError("comparison run is absent from selection")
+
+    def tally(run):
+        return Counter(
+            (p["service"], c["service"])
+            for p, c in parents([s for s in spans if s["run_id"] == run])
+            if p is not None and p["service"] != c["service"]
+        )
+
+    left, right = tally(before), tally(after)
+
+    def coverage(run):
+        rows = [s for s in spans if s["run_id"] == run]
+        return {
+            "run": run,
+            "span_count": len(rows),
+            "unresolved_parent_spans": sum(p is None for p, c in parents(rows)),
+            "self_parent_spans": sum(s.get("parent_id") == s["span_id"] for s in rows),
+        }
+
+    return {
+        "measurement": "observed edges only; absence does not prove dependency removal",
+        "before": coverage(before),
+        "after": coverage(after),
+        "edges": [
+            {
+                "from": a,
+                "to": b,
+                "before_observed": left[(a, b)],
+                "after_observed": right[(a, b)],
+                "delta_observed": right[(a, b)] - left[(a, b)],
+                "observation": "both"
+                if (a, b) in left and (a, b) in right
+                else "before_only"
+                if (a, b) in left
+                else "after_only",
+            }
+            for a, b in sorted(left.keys() | right.keys())
+        ],
+    }
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -319,4 +373,5 @@ FEATURES = {
     "concurrency": concurrency,
     "gaps": gaps,
     "overflows": overflows,
+    "dependency-diff": dependency_diff,
 }
