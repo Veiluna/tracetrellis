@@ -39,7 +39,7 @@ The playbook command opens only an existing notebook with a spans table, in SQLi
 Run the plan again with changed explicit local inputs and a new `--receipt after.json` path. Rename the first receipt to `before.json`. Copy only `tracetrellis.pyz`, before.json, and after.json into a second directory:
 
 ```sh
-python tracetrellis.pyz audit before.json after.json -o changes.json
+python tracetrellis.pyz audit before.json after.json -o changes.json --gate
 ```
 
 Neither original inputs nor a running server are needed for this command. Never overwrite or edit a receipt. SHA256 checks validate content integrity, not trust in its author.
@@ -47,7 +47,9 @@ Neither original inputs nor a running server are needed for this command. Never 
 The same entry point also reads native v2 `-o` results directly:
 
 ```sh
-python tracetrellis.pyz audit before-result.json after-result.json -o native-changes.json
+python tracetrellis.pyz audit before-result.json after-result.json -o native-changes.json --gate
 ```
 
 An explicit run selector compares only that declared run scope; unrelated notebook runs do not invalidate it. Older missing service_counts or error-identity evidence remains null. Error gate semantics: newly observed exact imported (run_id, trace_id, span_id) error identities within identical declared scope/configuration. Hashes preserve matching without exposing original identifiers. There is no inferred identity stability across different runs, no causal diagnosis, and no claim of anonymization. errors_delta remains the separate net count change; one recovered error cannot cancel a new observed identity. Missing identity evidence or changed scope makes --gate exit 2.
+
+A recovery requires a matching span identity with an explicit ok status in the new selection. A previously observed error that disappears or has unknown status counts under `no_longer_observed_errors` and the gate exits 2. When an older report lacks the evidence needed to distinguish a disappearance from recovery, the recovery count is null. An explicitly selected run must be observed on both sides.

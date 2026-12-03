@@ -1,11 +1,11 @@
-# TraceTrellis v3.7.0 — Service-level count changes / 服务维度定位
+# TraceTrellis v3.8.0 — New-error CI gate / 新增错误门禁
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.7.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.8.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
 ```sh
-python tracetrellis.pyz audit-demo
+python tracetrellis.pyz audit-demo --gate
 ```
 
 Use your own local data / 使用自己的本地数据：
@@ -29,26 +29,12 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "errors_delta": 1,
     "unknown_delta": 0,
     "services": {
-      "added": [
-        "new-worker"
-      ],
-      "removed": [
-        "api"
-      ]
+      "added": [],
+      "removed": []
     },
     "operations": {
-      "added": [
-        [
-          "new-worker",
-          "request"
-        ]
-      ],
-      "removed": [
-        [
-          "api",
-          "request"
-        ]
-      ]
+      "added": [],
+      "removed": []
     },
     "max_delta_ns": 0,
     "status_coverage": {
@@ -60,17 +46,16 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "service_deltas": [
       {
         "service": "api",
-        "delta": -1
-      },
-      {
-        "service": "new-worker",
-        "delta": 1
+        "delta": 0
       },
       {
         "service": "worker",
         "delta": 0
       }
-    ]
+    ],
+    "new_errors": 1,
+    "recovered_errors": 0,
+    "no_longer_observed_errors": 0
   }
 }
 ```

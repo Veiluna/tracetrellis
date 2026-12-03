@@ -14,7 +14,7 @@ COMMANDS = (
 )
 HAS_AUDIT = True
 HAS_PREVIEW = True
-HAS_GATE = False
+HAS_GATE = True
 HAS_REPORT = False
 
 
@@ -204,7 +204,6 @@ def main(argv):
                 values[0][0]["status"] = "error"
             else:
                 values[0]["rules"][0]["response"]["status"] = 500
-            values[0][0]["service"] = "new-worker"
             after = save_receipt(execute_plan(*values))
         else:
             before, after = read(args.before), read(args.after)

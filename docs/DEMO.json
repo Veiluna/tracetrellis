@@ -9,26 +9,12 @@
       "errors_delta": 1,
       "unknown_delta": 0,
       "services": {
-        "added": [
-          "new-worker"
-        ],
-        "removed": [
-          "api"
-        ]
+        "added": [],
+        "removed": []
       },
       "operations": {
-        "added": [
-          [
-            "new-worker",
-            "request"
-          ]
-        ],
-        "removed": [
-          [
-            "api",
-            "request"
-          ]
-        ]
+        "added": [],
+        "removed": []
       },
       "max_delta_ns": 0,
       "status_coverage": {
@@ -40,17 +26,16 @@
       "service_deltas": [
         {
           "service": "api",
-          "delta": -1
-        },
-        {
-          "service": "new-worker",
-          "delta": 1
+          "delta": 0
         },
         {
           "service": "worker",
           "delta": 0
         }
-      ]
+      ],
+      "new_errors": 1,
+      "recovered_errors": 0,
+      "no_longer_observed_errors": 0
     },
     {
       "section": "overview",
@@ -60,26 +45,12 @@
       "errors_delta": 1,
       "unknown_delta": 0,
       "services": {
-        "added": [
-          "new-worker"
-        ],
-        "removed": [
-          "api"
-        ]
+        "added": [],
+        "removed": []
       },
       "operations": {
-        "added": [
-          [
-            "new-worker",
-            "request"
-          ]
-        ],
-        "removed": [
-          [
-            "api",
-            "request"
-          ]
-        ]
+        "added": [],
+        "removed": []
       },
       "max_delta_ns": 0,
       "status_coverage": {
@@ -91,17 +62,16 @@
       "service_deltas": [
         {
           "service": "api",
-          "delta": -1
-        },
-        {
-          "service": "new-worker",
-          "delta": 1
+          "delta": 0
         },
         {
           "service": "worker",
           "delta": 0
         }
-      ]
+      ],
+      "new_errors": 1,
+      "recovered_errors": 0,
+      "no_longer_observed_errors": 0
     }
   ],
   "raw_values_included": false

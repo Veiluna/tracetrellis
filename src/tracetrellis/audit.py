@@ -101,6 +101,7 @@ def read_receipt(receipt):
             or len(identities) != summary["errors"]
         ):
             raise TraceError("invalid error identity evidence")
+        validate_observations(section)
         result[name] = section
     return result
 
@@ -116,6 +117,7 @@ def compare_receipts(before, after):
             and a["config"] == b["config"]
             and a["scope_runs"] == b["scope_runs"]
         )
+        comparable = comparable and all(run_observed(section) for section in (a, b))
         row = {
             "section": name,
             "comparable": comparable,
@@ -125,6 +127,7 @@ def compare_receipts(before, after):
             row["matched_delta"] = b["summary"]["matched"] - a["summary"]["matched"]
             for field, function in METRICS.items():
                 row[field] = function(a["summary"], b["summary"])
+            row.update(error_changes(a["summary"], b["summary"]))
         rows.append(row)
     return {"format": "tracetrellis-audit-diff/1", "sections": rows, "raw_values_included": False}
 
@@ -170,3 +173,60 @@ METRICS["service_deltas"] = lambda a, b: (
         for s in sorted(a["service_counts"].keys() | b["service_counts"].keys())
     ]
 )
+
+
+def validate_observations(section):
+    summary = section["summary"]
+    if "run_observed" in summary and (
+        type(summary["run_observed"]) is not bool
+        or (not summary["run_observed"] and summary["matched"])
+    ):
+        raise TraceError("invalid selected run evidence")
+    ok = summary.get("ok_identities")
+    if ok is None:
+        return
+    if not isinstance(ok, list) or any(
+        not isinstance(v, str) or len(v) != 64 or any(c not in "0123456789abcdef" for c in v)
+        for v in ok
+    ):
+        raise TraceError("invalid ok identity evidence")
+    if (
+        len(set(ok)) != len(ok)
+        or len(ok) + summary["errors"] > summary["known_status"]
+        or set(ok).intersection(summary.get("error_identities") or ())
+    ):
+        raise TraceError("inconsistent ok identity evidence")
+
+
+def run_observed(section):
+    if "run" not in section["config"]:
+        return True
+    return section["summary"].get("run_observed", section["summary"]["matched"] > 0)
+
+
+def error_changes(before, after):
+    unknown = {"new_errors": None, "recovered_errors": None, "no_longer_observed_errors": None}
+    if before.get("error_identities") is None or after.get("error_identities") is None:
+        return unknown
+    previous, current = set(before["error_identities"]), set(after["error_identities"])
+    disappeared = previous - current
+    changes = dict(unknown, new_errors=len(current - previous))
+    if disappeared and after.get("ok_identities") is None:
+        return changes
+    recovered = disappeared.intersection(after.get("ok_identities") or ())
+    return dict(
+        changes,
+        recovered_errors=len(recovered),
+        no_longer_observed_errors=len(disappeared - recovered),
+    )
+
+
+def gate(result):
+    if any(
+        not row["comparable"]
+        or row.get("new_errors") is None
+        or row.get("no_longer_observed_errors") != 0
+        for row in result["sections"]
+    ):
+        return 2
+    return int(any(row["new_errors"] > 0 for row in result["sections"]))
