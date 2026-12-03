@@ -219,6 +219,35 @@ def slowest(spans, **options):
     }
 
 
+def concurrency(spans, **options):
+    result = []
+    for run in sorted({s["run_id"] for s in spans}):
+        rows = [s for s in spans if s["run_id"] == run]
+        changes = Counter()
+        for s in rows:
+            if duration_ns(s) is not None and s["end_ns"] > s["start_ns"]:
+                changes[s["start_ns"]] += 1
+                changes[s["end_ns"]] -= 1
+        active = peak = 0
+        for at, delta in sorted(changes.items()):
+            active += delta
+            peak = max(peak, active)
+        known = sum(duration_ns(s) is not None for s in rows)
+        unknown = len(rows) - known
+        result.append(
+            {
+                "run_id": run,
+                "peak": peak if known else None,
+                "known": known,
+                "unknown": unknown,
+                "interval": "[start_ns,end_ns)",
+                "measurement": "known intervals only; unknown intervals excluded",
+                "peak_is_lower_bound": bool(unknown),
+            }
+        )
+    return result
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -235,4 +264,5 @@ FEATURES = {
     "unknown-durations": unknown_durations,
     "operation-latency": operation_latency,
     "slowest": slowest,
+    "concurrency": concurrency,
 }

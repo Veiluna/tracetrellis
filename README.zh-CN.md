@@ -1,30 +1,30 @@
-# TraceTrellis v1.15.0
+# TraceTrellis v1.16.0
 
-**Slowest known spans / 最慢已知 span** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Half-open span overlap peaks / 半开区间并发峰值** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.15.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.15.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.16.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.16.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo slowest
+python tracetrellis.pyz analyze-demo concurrency
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-Slowest: candidate/root, 160000000 ns; unknown durations excluded. / 最慢调用为candidate/root，160000000ns；未知时长单列。
+2 concurrency records from 10 imported synthetic spans. / 从10条已导入合成span生成2条concurrency记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"spans":[{"run_id":"candidate","trace_id":"trace-01","span_id":"root","service":"gateway","name":"POST /answer","duration_ns":160000000},{"run_id":"baseline","trace_id":"trace-01","span_id":"root","service":"gateway","name":"POST /answer","duration_ns":120000000},{"run_id":"candidate","trace_id":"trace-01","span_id":"model","service":"model","name":"complete","duration_ns":120000000},{"run_id":"baseline","trace_id":"trace-01","span_id":"model","service":"model","name":"complete","duration_ns":80000000},{"run_id":"baseline","trace_id":"trace-01","span_id":"search","service":"search","name":"retrieve","duration_ns":40000000},{"run_id":"candidate","trace_id":"trace-01","span_id":"search","service":"search","name":"retrieve","duration_ns":40000000},{"run_id":"baseline","trace_id":"trace-01","span_id":"early","service":"worker","name":"prepare","duration_ns":20000000},{"run_id":"baseline","t ... (see full JSON output)
+[{"run_id":"baseline","peak":3,"known":6,"unknown":1,"interval":"[start_ns,end_ns)","measurement":"known intervals only; unknown intervals excluded","peak_is_lower_bound":true},{"run_id":"candidate","peak":3,"known":3,"unknown":0,"interval":"[start_ns,end_ns)","measurement":"known intervals only; unknown intervals excluded","peak_is_lower_bound":false}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze slowest
+python tracetrellis.pyz --db demo.sqlite analyze concurrency
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -48,6 +48,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `unknown-durations`: Missing duration evidence / 缺失时长证据
 - `operation-latency`: Operation latency percentiles / 操作时长分位数
 - `slowest`: Slowest known spans / 最慢已知 span
+- `concurrency`: Half-open span overlap peaks / 半开区间并发峰值
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
@@ -172,3 +173,5 @@ Cyclic parent ancestry makes self-time and its upper bound unknown; the result i
 For upper-bound CI rules, a proven excess returns 1 even if other samples or rules are incomplete. Otherwise incomplete evidence returns 2. Decimal thresholds compare exactly without floating-point or context rounding; finite extreme exponents are supported, and unrepresentable or non-finite thresholds return 2.
 
 Investigation packing reads spans and saved queries within one SQLite read transaction, so replay represents a consistent notebook snapshot.
+
+Measurement scope / 测量范围：并发峰值只使用已知半开区间；全部未知时为 null，混合数据明确为已知样本下界。调用间隔仅为已知区间之间的空白，不能证明实际空闲。依赖对比只比较观察到的边，两侧缺失父引用单列，未观察到不等于确定删除。
