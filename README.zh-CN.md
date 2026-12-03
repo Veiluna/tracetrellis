@@ -1,6 +1,6 @@
-# TraceTrellis v2.7.0 — Service count evidence / 服务计数证据
+# TraceTrellis v2.8.0 — Status count evidence / 状态计数证据
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.7.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.8.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -56,6 +56,19 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
       "service_counts": {
         "api": 1,
         "worker": 1
+      },
+      "status_counts": {
+        "missing": 0,
+        "reported": [
+          {
+            "status": "error",
+            "count": 1
+          },
+          {
+            "status": "ok",
+            "count": 1
+          }
+        ]
       }
     },
     "diagnostic_scope": {

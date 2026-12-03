@@ -170,3 +170,16 @@ def service_counts(rows):
 
 
 AGGREGATES["service_counts"] = service_counts
+
+
+def status_counts(rows):
+    import json
+
+    counts = Counter(canonical(s["status"]) for s in rows if s.get("status") is not None)
+    return {
+        "missing": sum(s.get("status") is None for s in rows),
+        "reported": [{"status": json.loads(k), "count": v} for k, v in sorted(counts.items())],
+    }
+
+
+AGGREGATES["status_counts"] = status_counts

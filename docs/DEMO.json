@@ -38,6 +38,19 @@
         "service_counts": {
           "api": 1,
           "worker": 1
+        },
+        "status_counts": {
+          "missing": 0,
+          "reported": [
+            {
+              "status": "error",
+              "count": 1
+            },
+            {
+              "status": "ok",
+              "count": 1
+            }
+          ]
         }
       },
       "diagnostic_scope": {
@@ -93,6 +106,19 @@
         "service_counts": {
           "api": 1,
           "worker": 1
+        },
+        "status_counts": {
+          "missing": 0,
+          "reported": [
+            {
+              "status": "error",
+              "count": 1
+            },
+            {
+              "status": "ok",
+              "count": 1
+            }
+          ]
         }
       },
       "diagnostic_scope": {
@@ -140,5 +166,5 @@
       }
     }
   ],
-  "integrity_sha256": "eab00160fd696db257a17896c417ee87d8b12d6ace6ebabe408539cef60f5e26"
+  "integrity_sha256": "f80dac8ebc41e5f3a171b57c612a8f77f97e72093fbe4b08c353b4bb164ab270"
 }
