@@ -143,6 +143,14 @@ def depths(spans, **options):
     }
 
 
+def children(spans, **options):
+    tally = Counter(key(parent) for parent, child in parents(spans) if parent is not None)
+    return sorted(
+        (identity(s) | {"children": tally[key(s)]} for s in spans),
+        key=lambda r: (-r["children"], r["run_id"], r["trace_id"], r["span_id"]),
+    )
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -152,4 +160,5 @@ FEATURES = {
     "leaves": leaves,
     "repeats": repeats,
     "depths": depths,
+    "children": children,
 }

@@ -1,30 +1,30 @@
-# TraceTrellis v1.8.0
+# TraceTrellis v1.9.0
 
-**Parent depth distribution / 父链深度分布** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Direct-child ranking / 直接子调用排名** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.8.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.8.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.9.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.9.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo depths
+python tracetrellis.pyz analyze-demo children
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-9 known depths, 1 unknown; missing parents are not roots. / 已知深度9条，未知1条，缺父引用保留未知。
+10 children records from 10 imported synthetic spans. / 从10条已导入合成span生成10条children记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"depths":[{"depth":0,"spans":2},{"depth":1,"spans":7}],"known":9,"unknown":1}
+[{"run_id":"baseline","trace_id":"trace-01","span_id":"root","children":5},{"run_id":"candidate","trace_id":"trace-01","span_id":"root","children":2},{"run_id":"baseline","trace_id":"trace-01","span_id":"early","children":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"model","children":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"search","children":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"search-again","children":0},{"run_id":"baseline","trace_id":"trace-01","span_id":"unknown","children":0},{"run_id":"baseline","trace_id":"trace-02","span_id":"orphan","children":0},{"run_id":"candidate","trace_id":"trace-01","span_id":"model","children":0},{"run_id":"candidate","trace_id":"trace-01","span_id":"search","children":0}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze depths
+python tracetrellis.pyz --db demo.sqlite analyze children
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -41,6 +41,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `leaves`: Leaf span inventory / 叶子 span 目录
 - `repeats`: Repeated-operation hotspots / 重复操作热点
 - `depths`: Parent depth distribution / 父链深度分布
+- `children`: Direct-child ranking / 直接子调用排名
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.
