@@ -1,30 +1,30 @@
-# TraceTrellis v1.2.0
+# TraceTrellis v1.3.0
 
-**Service fanout / 服务扇出** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Cross-service call edges / 跨服务调用边** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.2.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.2.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.3.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.3.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo fanout
+python tracetrellis.pyz analyze-demo edges
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-4 services; 1 unresolved parent references. / 4条services记录，1条父引用无法解析。
+3 edges; 1 unresolved parent references. / 3条edges记录，1条父引用无法解析。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"services":[{"service":"gateway","child_services":["model","search","worker"],"fanout":3},{"service":"model","child_services":[],"fanout":0},{"service":"search","child_services":[],"fanout":0},{"service":"worker","child_services":[],"fanout":0}],"unresolved_parent_spans":1}
+{"edges":[{"from":"gateway","to":"model","calls":2},{"from":"gateway","to":"search","calls":3},{"from":"gateway","to":"worker","calls":2}],"unresolved_parent_spans":1}
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze fanout
+python tracetrellis.pyz --db demo.sqlite analyze edges
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -35,6 +35,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 
 - `runs`: Run inventory / 运行目录
 - `fanout`: Service fanout / 服务扇出
+- `edges`: Cross-service call edges / 跨服务调用边
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.

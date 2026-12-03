@@ -87,7 +87,20 @@ def fanout(spans, **options):
     }
 
 
+def edges(spans, **options):
+    tally = Counter(
+        (parent["service"], child["service"])
+        for parent, child in parents(spans)
+        if parent is not None and parent["service"] != child["service"]
+    )
+    return {
+        "edges": [{"from": a, "to": b, "calls": n} for (a, b), n in sorted(tally.items())],
+        "unresolved_parent_spans": sum(p is None for p, c in parents(spans)),
+    }
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
+    "edges": edges,
 }
