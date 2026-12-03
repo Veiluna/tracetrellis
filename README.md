@@ -1,30 +1,30 @@
-# TraceTrellis v1.3.0
+# TraceTrellis v1.4.0
 
-**Cross-service call edges / 跨服务调用边** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Root span inventory / 根 span 目录** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.3.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.3.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.4.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.4.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo edges
+python tracetrellis.pyz analyze-demo roots
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-3 edges; 1 unresolved parent references. / 3条edges记录，1条父引用无法解析。
+2 roots records from 10 imported synthetic spans. / 从10条已导入合成span生成2条roots记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-{"edges":[{"from":"gateway","to":"model","calls":2},{"from":"gateway","to":"search","calls":3},{"from":"gateway","to":"worker","calls":2}],"unresolved_parent_spans":1}
+[{"run_id":"baseline","trace_id":"trace-01","span_id":"root","service":"gateway","name":"POST /answer"},{"run_id":"candidate","trace_id":"trace-01","span_id":"root","service":"gateway","name":"POST /answer"}]
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze edges
+python tracetrellis.pyz --db demo.sqlite analyze roots
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -36,6 +36,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `runs`: Run inventory / 运行目录
 - `fanout`: Service fanout / 服务扇出
 - `edges`: Cross-service call edges / 跨服务调用边
+- `roots`: Root span inventory / 根 span 目录
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.

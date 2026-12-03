@@ -99,8 +99,17 @@ def edges(spans, **options):
     }
 
 
+def roots(spans, **options):
+    return [
+        identity(s) | {"service": s["service"], "name": s["name"]}
+        for s in spans
+        if not s.get("parent_id")
+    ]
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
     "edges": edges,
+    "roots": roots,
 }
