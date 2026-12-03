@@ -9,11 +9,21 @@
       "errors_delta": 1,
       "unknown_delta": 0,
       "services": {
+        "added": [],
+        "removed": []
+      },
+      "operations": {
         "added": [
-          "new-worker"
+          [
+            "api",
+            "new-operation"
+          ]
         ],
         "removed": [
-          "api"
+          [
+            "api",
+            "request"
+          ]
         ]
       }
     },
@@ -25,11 +35,21 @@
       "errors_delta": 1,
       "unknown_delta": 0,
       "services": {
+        "added": [],
+        "removed": []
+      },
+      "operations": {
         "added": [
-          "new-worker"
+          [
+            "api",
+            "new-operation"
+          ]
         ],
         "removed": [
-          "api"
+          [
+            "api",
+            "request"
+          ]
         ]
       }
     }

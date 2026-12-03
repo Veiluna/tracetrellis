@@ -1,6 +1,6 @@
-# TraceTrellis v3.3.0 — Service set changes / 服务增删
+# TraceTrellis v3.4.0 — Operation set changes / 操作增删
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.3.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.4.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -29,11 +29,21 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "errors_delta": 1,
     "unknown_delta": 0,
     "services": {
+      "added": [],
+      "removed": []
+    },
+    "operations": {
       "added": [
-        "new-worker"
+        [
+          "api",
+          "new-operation"
+        ]
       ],
       "removed": [
-        "api"
+        [
+          "api",
+          "request"
+        ]
       ]
     }
   }

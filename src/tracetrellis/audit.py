@@ -141,3 +141,9 @@ METRICS["services"] = lambda a, b: {
     "added": sorted(set(b["services"]) - set(a["services"])),
     "removed": sorted(set(a["services"]) - set(b["services"])),
 }
+
+
+METRICS["operations"] = lambda a, b: {
+    "added": sorted(set(map(tuple, b["operations"])) - set(map(tuple, a["operations"]))),
+    "removed": sorted(set(map(tuple, a["operations"])) - set(map(tuple, b["operations"]))),
+}
