@@ -1,30 +1,30 @@
-# TraceTrellis v1.16.0
+# TraceTrellis v1.17.0
 
-**Half-open span overlap peaks / 半开区间并发峰值** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
+**Known positive call gaps / 已知调用正间隔** — offline JSON diagnostics, Python 3.11+, standard library, MIT.
 
 ## Run this version / 立即运行本版
 
-[Download v1.16.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.16.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
+[Download v1.17.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v1.17.0/tracetrellis.pyz) · [中文上手](README.zh-CN.md)
 
 The file runs from an otherwise empty directory. 下载后在空目录运行，无需安装或账户。
 
 ```sh
-python tracetrellis.pyz analyze-demo concurrency
+python tracetrellis.pyz analyze-demo gaps
 ```
 
 Bundled data is invented and synthetic; this is not a live service measurement. 实例为内置合成数据，不代表实机或线上测量。
-2 concurrency records from 10 imported synthetic spans. / 从10条已导入合成span生成2条concurrency记录。
+8 gaps records from 10 imported synthetic spans. / 从10条已导入合成span生成8条gaps记录。
 
 Verified output excerpt / 已验证输出片段：
 
 ```text
-[{"run_id":"baseline","peak":3,"known":6,"unknown":1,"interval":"[start_ns,end_ns)","measurement":"known intervals only; unknown intervals excluded","peak_is_lower_bound":true},{"run_id":"candidate","peak":3,"known":3,"unknown":0,"interval":"[start_ns,end_ns)","measurement":"known intervals only; unknown intervals excluded","peak_is_lower_bound":false}]
+[{"run_id":"baseline","trace_id":"trace-01","service":"gateway","gaps":[],"known":1,"unknown":0,"measurement":"gaps between known intervals only; not proof of actual idle time"},{"run_id":"baseline","trace_id":"trace-01","service":"model","gaps":[],"known":1,"unknown":0,"measurement":"gaps between known intervals only; not proof of actual idle time"},{"run_id":"baseline","trace_id":"trace-01","service":"search","gaps":[{"from_ns":1050000000,"to_ns":1120000000,"gap_ns":70000000}],"known":2,"unknown":0,"measurement":"gaps between known intervals only; not proof of actual idle time"},{"run_id":"baseline","trace_id":"trace-01","service":"worker","gaps":[],"known":1,"unknown":1,"measurement":"gaps between known intervals only; not proof of actual idle time"},{"run_id":"baseline","trace_id":"trace-02","service":"worker","gaps":[],"known":1,"unknown":0,"measurement":"gaps between known interval ... (see full JSON output)
 ```
 
 Second step / 第二步：
 
 ```sh
-python tracetrellis.pyz --db demo.sqlite analyze concurrency
+python tracetrellis.pyz --db demo.sqlite analyze gaps
 ```
 
 Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite import demo.json`. Analyses operate on the selected notebook; `--run` scopes every diagnostic. `--limit` is 1–1000 (slowest only); dependency comparison requires both selected runs.
@@ -49,6 +49,7 @@ Prepare `demo.sqlite` first with `sample -o demo.json`, then `--db demo.sqlite i
 - `operation-latency`: Operation latency percentiles / 操作时长分位数
 - `slowest`: Slowest known spans / 最慢已知 span
 - `concurrency`: Half-open span overlap peaks / 半开区间并发峰值
+- `gaps`: Known positive call gaps / 已知调用正间隔
 
 
 A local trace notebook for following a request across services. Python 3.11+ · standard library · SQLite · MIT.

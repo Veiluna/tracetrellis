@@ -248,6 +248,39 @@ def concurrency(spans, **options):
     return result
 
 
+def gaps(spans, **options):
+    groups = defaultdict(list)
+    for span in spans:
+        groups[(span["run_id"], span["trace_id"], span["service"])].append(span)
+    result = []
+    for group, rows in sorted(groups.items()):
+        known = sorted(
+            (s for s in rows if duration_ns(s) is not None), key=lambda s: (s["start_ns"], key(s))
+        )
+        frontier = None
+        intervals = []
+        for span in known:
+            if frontier is not None and span["start_ns"] > frontier:
+                intervals.append(
+                    {
+                        "from_ns": frontier,
+                        "to_ns": span["start_ns"],
+                        "gap_ns": span["start_ns"] - frontier,
+                    }
+                )
+            frontier = max(frontier if frontier is not None else span["end_ns"], span["end_ns"])
+        result.append(
+            dict(
+                zip(("run_id", "trace_id", "service"), group),
+                gaps=intervals,
+                known=len(known),
+                unknown=len(rows) - len(known),
+                measurement="gaps between known intervals only; not proof of actual idle time",
+            )
+        )
+    return result
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -265,4 +298,5 @@ FEATURES = {
     "operation-latency": operation_latency,
     "slowest": slowest,
     "concurrency": concurrency,
+    "gaps": gaps,
 }
