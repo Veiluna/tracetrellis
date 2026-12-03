@@ -1,5 +1,7 @@
 """Compare saved audit summaries without a database or raw span attributes."""
 
+import json
+
 from .errors import TraceError
 from .playbook import digest
 
@@ -230,3 +232,24 @@ def gate(result):
     ):
         return 2
     return int(any(row["new_errors"] > 0 for row in result["sections"]))
+
+
+def report(result):
+    from html import escape
+
+    rows = result["sections"]
+    safe = {
+        "sections": len(rows),
+        "comparable": sum(r["comparable"] for r in rows),
+        "new_error_sections": sum(
+            r.get("new_errors") is not None and r["new_errors"] > 0 for r in rows
+        ),
+        "unknown_identity_sections": sum(
+            r.get("new_errors") is None or r.get("no_longer_observed_errors") != 0 for r in rows
+        ),
+    }
+    return (
+        "<!doctype html><html><meta charset=utf-8><title>Trace audit summary</title><h1>Trace audit summary</h1><pre>"
+        + escape(json.dumps(safe, sort_keys=True))
+        + "</pre></html>"
+    )

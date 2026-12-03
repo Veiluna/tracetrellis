@@ -15,7 +15,7 @@ COMMANDS = (
 HAS_AUDIT = True
 HAS_PREVIEW = True
 HAS_GATE = True
-HAS_REPORT = False
+HAS_REPORT = True
 
 
 def read(path):

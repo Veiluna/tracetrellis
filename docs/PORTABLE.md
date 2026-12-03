@@ -39,7 +39,7 @@ The playbook command opens only an existing notebook with a spans table, in SQLi
 Run the plan again with changed explicit local inputs and a new `--receipt after.json` path. Rename the first receipt to `before.json`. Copy only `tracetrellis.pyz`, before.json, and after.json into a second directory:
 
 ```sh
-python tracetrellis.pyz audit before.json after.json -o changes.json --gate
+python tracetrellis.pyz audit before.json after.json -o changes.json --gate --html report.html
 ```
 
 Neither original inputs nor a running server are needed for this command. Never overwrite or edit a receipt. SHA256 checks validate content integrity, not trust in its author.

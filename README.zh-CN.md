@@ -1,11 +1,11 @@
-# TraceTrellis v3.8.0 — New-error CI gate / 新增错误门禁
+# TraceTrellis v3.9.0 — Shareable audit summaries / 可分享审计摘要
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.8.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.9.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
 ```sh
-python tracetrellis.pyz audit-demo --gate
+python tracetrellis.pyz audit-demo --html report.html
 ```
 
 Use your own local data / 使用自己的本地数据：
@@ -14,7 +14,7 @@ Use your own local data / 使用自己的本地数据：
 python tracetrellis.pyz playbook plan.json --db notebook.sqlite -o result.json --receipt receipt.json
 ```
 
-Compare two saved artifacts without a running service or original database. / 无需运行服务或原数据库即可比较两份已保存产物。
+Compare two saved artifacts without a running service or original database. / 无需运行服务或原数据库即可比较两份已保存产物。 The command also writes report.html with aggregate counts only. / 同时生成仅含聚合计数的 report.html。
 
 Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.json)）：
 

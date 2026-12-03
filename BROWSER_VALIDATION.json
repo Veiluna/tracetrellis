@@ -1,0 +1,19 @@
+{
+  "project": "tracetrellis",
+  "tag": "v3.9.0",
+  "artifact_sha256": "990a3f45bd267a906d5b68c06def8495d2d92bd27cf41e46e880f53ab22f6529",
+  "actual_browser": true,
+  "chromium": "159.0.8154.6",
+  "file_load": true,
+  "empty_directory_single_pyz_report_generation": true,
+  "rendered_aggregate_counts": {
+    "comparable": 2,
+    "new_error_sections": 2,
+    "sections": 2,
+    "unknown_identity_sections": 0
+  },
+  "external_requests": [],
+  "request_count": 1,
+  "external_resource_elements": 0,
+  "page_errors": []
+}
