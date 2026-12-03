@@ -107,9 +107,18 @@ def roots(spans, **options):
     ]
 
 
+def orphans(spans, **options):
+    return [
+        identity(child) | {"missing_parent": child["parent_id"]}
+        for parent, child in parents(spans)
+        if parent is None
+    ]
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
     "edges": edges,
     "roots": roots,
+    "orphans": orphans,
 }
