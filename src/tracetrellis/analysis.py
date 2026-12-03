@@ -281,6 +281,25 @@ def gaps(spans, **options):
     return result
 
 
+def overflows(spans, **options):
+    result, unknown, unresolved = [], 0, 0
+    for parent, child in parents(spans):
+        if parent is None:
+            unresolved += 1
+            continue
+        if duration_ns(parent) is None or duration_ns(child) is None:
+            unknown += 1
+            continue
+        before = max(0, parent["start_ns"] - child["start_ns"])
+        after = max(0, child["end_ns"] - parent["end_ns"])
+        if before or after:
+            result.append(
+                identity(child)
+                | {"parent_id": parent["span_id"], "before_ns": before, "after_ns": after}
+            )
+    return {"overflows": result, "unknown_pairs": unknown, "unresolved_parents": unresolved}
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -299,4 +318,5 @@ FEATURES = {
     "slowest": slowest,
     "concurrency": concurrency,
     "gaps": gaps,
+    "overflows": overflows,
 }
