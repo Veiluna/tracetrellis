@@ -112,3 +112,11 @@ def execute_plan(spans, plan):
 SELECTORS = {}
 FILTERS = {}
 AGGREGATES = {}
+
+
+def run_selector(value):
+    named(value, "run")
+
+
+SELECTORS["run"] = run_selector
+FILTERS["run"] = lambda span, value: span["run_id"] == value

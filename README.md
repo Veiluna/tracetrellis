@@ -1,6 +1,6 @@
-# TraceTrellis v2.0.0 — Portable diagnostic playbooks / 可携带诊断手册
+# TraceTrellis v2.1.0 — Run-scoped sections / 分节选择运行
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.0.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.1.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -25,7 +25,8 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "name": "overview",
     "config": {
       "name": "overview",
-      "analysis": "runs"
+      "analysis": "runs",
+      "run": "synthetic"
     },
     "scope_runs": [
       "synthetic"

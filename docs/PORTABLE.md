@@ -16,7 +16,7 @@ Plan JSON (`plan.json`):
 
 Optional section selectors (all combine):
 
-
+- `run`: "synthetic" — exact run identifier.
 
 ## Explicit local notebook
 
