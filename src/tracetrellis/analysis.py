@@ -204,6 +204,21 @@ def operation_latency(spans, **options):
     return result
 
 
+def slowest(spans, **options):
+    known = [s for s in spans if duration_ns(s) is not None]
+    rows = sorted(known, key=lambda s: (-duration_ns(s), key(s)))[: options["limit"]]
+    return {
+        "spans": [
+            identity(s)
+            | {"service": s["service"], "name": s["name"], "duration_ns": duration_ns(s)}
+            for s in rows
+        ],
+        "known": len(known),
+        "unknown": len(spans) - len(known),
+        "limit": options["limit"],
+    }
+
+
 FEATURES = {
     "runs": runs,
     "fanout": fanout,
@@ -219,4 +234,5 @@ FEATURES = {
     "status-coverage": status_coverage,
     "unknown-durations": unknown_durations,
     "operation-latency": operation_latency,
+    "slowest": slowest,
 }
