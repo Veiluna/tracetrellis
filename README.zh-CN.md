@@ -1,6 +1,6 @@
-# TraceTrellis v3.5.0 — Maximum known duration changes / 最大已知耗时变化
+# TraceTrellis v3.6.0 — Status coverage changes / 状态覆盖变化
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.5.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.6.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -26,7 +26,7 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "comparable": true,
     "reason": null,
     "matched_delta": 0,
-    "errors_delta": 1,
+    "errors_delta": 0,
     "unknown_delta": 0,
     "services": {
       "added": [],
@@ -36,7 +36,13 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
       "added": [],
       "removed": []
     },
-    "max_delta_ns": 100
+    "max_delta_ns": 0,
+    "status_coverage": {
+      "before_known": 2,
+      "before_total": 2,
+      "after_known": 1,
+      "after_total": 2
+    }
   }
 }
 ```

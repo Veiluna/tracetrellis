@@ -152,3 +152,11 @@ METRICS["operations"] = lambda a, b: {
 METRICS["max_delta_ns"] = lambda a, b: (
     None if a["max_ns"] is None or b["max_ns"] is None else b["max_ns"] - a["max_ns"]
 )
+
+
+METRICS["status_coverage"] = lambda a, b: {
+    "before_known": a["known_status"],
+    "before_total": a["matched"],
+    "after_known": b["known_status"],
+    "after_total": b["matched"],
+}

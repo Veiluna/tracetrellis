@@ -6,7 +6,7 @@
       "comparable": true,
       "reason": null,
       "matched_delta": 0,
-      "errors_delta": 1,
+      "errors_delta": 0,
       "unknown_delta": 0,
       "services": {
         "added": [],
@@ -16,14 +16,20 @@
         "added": [],
         "removed": []
       },
-      "max_delta_ns": 100
+      "max_delta_ns": 0,
+      "status_coverage": {
+        "before_known": 2,
+        "before_total": 2,
+        "after_known": 1,
+        "after_total": 2
+      }
     },
     {
       "section": "overview",
       "comparable": true,
       "reason": null,
       "matched_delta": 0,
-      "errors_delta": 1,
+      "errors_delta": 0,
       "unknown_delta": 0,
       "services": {
         "added": [],
@@ -33,7 +39,13 @@
         "added": [],
         "removed": []
       },
-      "max_delta_ns": 100
+      "max_delta_ns": 0,
+      "status_coverage": {
+        "before_known": 2,
+        "before_total": 2,
+        "after_known": 1,
+        "after_total": 2
+      }
     }
   ],
   "raw_values_included": false
