@@ -18,6 +18,7 @@ Optional section selectors (all combine):
 
 - `run`: "synthetic" — exact run identifier.
 - `service`: "api" — exact service.
+- `status`: "error" — exact reported status.
 
 ## Explicit local notebook
 

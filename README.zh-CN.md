@@ -1,6 +1,6 @@
-# TraceTrellis v2.2.0 — Service-scoped sections / 分节选择服务
+# TraceTrellis v2.3.0 — Status-scoped sections / 分节选择状态
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.2.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.3.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -26,26 +26,28 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "config": {
       "name": "overview",
       "analysis": "runs",
-      "service": "api"
+      "status": "error"
     },
     "scope_runs": [
       "synthetic"
     ],
     "summary": {
       "matched": 1,
-      "errors": 0,
-      "error_identities": [],
-      "unknown_duration": 0,
+      "errors": 1,
+      "error_identities": [
+        "df7b5d73229e1efc21bc434f2bd4543535f4ff020d0199443ecd2f56c8d46aa4"
+      ],
+      "unknown_duration": 1,
       "services": [
-        "api"
+        "worker"
       ],
       "operations": [
         [
-          "api",
-          "request"
+          "worker",
+          "prepare"
         ]
       ],
-      "max_ns": 100,
+      "max_ns": null,
       "known_status": 1
     },
     "diagnostic_scope": {
@@ -58,10 +60,10 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
         "spans": 1,
         "traces": 1,
         "services": [
-          "api"
+          "worker"
         ],
-        "known_duration": 1,
-        "unknown_duration": 0
+        "known_duration": 0,
+        "unknown_duration": 1
       }
     ]
   }

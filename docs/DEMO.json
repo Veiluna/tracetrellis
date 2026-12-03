@@ -8,26 +8,28 @@
       "config": {
         "name": "overview",
         "analysis": "runs",
-        "service": "api"
+        "status": "error"
       },
       "scope_runs": [
         "synthetic"
       ],
       "summary": {
         "matched": 1,
-        "errors": 0,
-        "error_identities": [],
-        "unknown_duration": 0,
+        "errors": 1,
+        "error_identities": [
+          "df7b5d73229e1efc21bc434f2bd4543535f4ff020d0199443ecd2f56c8d46aa4"
+        ],
+        "unknown_duration": 1,
         "services": [
-          "api"
+          "worker"
         ],
         "operations": [
           [
-            "api",
-            "request"
+            "worker",
+            "prepare"
           ]
         ],
-        "max_ns": 100,
+        "max_ns": null,
         "known_status": 1
       },
       "diagnostic_scope": {
@@ -40,10 +42,10 @@
           "spans": 1,
           "traces": 1,
           "services": [
-            "api"
+            "worker"
           ],
-          "known_duration": 1,
-          "unknown_duration": 0
+          "known_duration": 0,
+          "unknown_duration": 1
         }
       ]
     },
@@ -125,5 +127,5 @@
       }
     }
   ],
-  "integrity_sha256": "d403ff4486a09a35b30e7f9bde55ba1084a65a600114327867c4ccc80d1db887"
+  "integrity_sha256": "fc95adb33d8a741bb2a2acc8024a4a6921ef9757a57fc4912de4cc24e7d3e355"
 }

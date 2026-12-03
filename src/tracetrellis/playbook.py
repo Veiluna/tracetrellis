@@ -128,3 +128,11 @@ def service_selector(value):
 
 SELECTORS["service"] = service_selector
 FILTERS["service"] = lambda span, value: span["service"] == value
+
+
+def status_selector(value):
+    named(value, "status")
+
+
+SELECTORS["status"] = status_selector
+FILTERS["status"] = lambda span, value: span.get("status") == value
