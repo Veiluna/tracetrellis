@@ -12,7 +12,7 @@ COMMANDS = (
     if IS_TRACE
     else {"plan", "plan-demo", "plan-preview", "receipt-diff", "receipt-demo"}
 )
-HAS_AUDIT = False
+HAS_AUDIT = True
 HAS_PREVIEW = True
 HAS_GATE = False
 HAS_REPORT = False

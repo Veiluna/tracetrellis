@@ -1,34 +1,31 @@
-# TraceTrellis v2.9.0 — Playbook preview / 手册预览
+# TraceTrellis v3.0.0 — Portable audit comparison / 离线审计对比
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v2.9.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.0.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
 ```sh
-python tracetrellis.pyz playbook-demo
+python tracetrellis.pyz audit-demo
 ```
 
 Use your own local data / 使用自己的本地数据：
 
 ```sh
-python tracetrellis.pyz playbook plan.json --db notebook.sqlite -o result.json
+python tracetrellis.pyz playbook plan.json --db notebook.sqlite -o result.json --receipt receipt.json
 ```
 
-Each named section records imported evidence; each synthetic suite runs independently. / 分节保存诊断证据，合成套件独立起始。
+Compare two saved artifacts without a running service or original database. / 无需运行服务或原数据库即可比较两份已保存产物。
 
 Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.json)）：
 
 ```json
 {
-  "format": "tracetrellis-playbook/1",
-  "plan_preview": {
-    "valid": true,
-    "name": "Portable incident checklist",
-    "sections": [
-      "overview",
-      "errors"
-    ],
-    "plan_sha256": "eb610fa1f30e1bda070ca94a3a25befb1bf73b32e22c0707a747e01c0eb19378"
+  "format": "tracetrellis-audit-diff/1",
+  "first_change": {
+    "section": "errors",
+    "comparable": true,
+    "reason": null,
+    "matched_delta": 0
   }
 }
 ```

@@ -1,0 +1,132 @@
+"""Compare saved audit summaries without a database or raw span attributes."""
+
+from .errors import TraceError
+from .playbook import digest
+
+
+def save_receipt(result):
+    body = {
+        "format": "tracetrellis-audit/1",
+        "sections": [
+            {k: s[k] for k in ("name", "config", "scope_runs", "summary")}
+            for s in result["sections"]
+        ],
+    }
+    return {"payload": body, "sha256": digest(body)}
+
+
+def read_receipt(receipt):
+    if isinstance(receipt, dict) and receipt.get("format") == "tracetrellis-playbook/1":
+        body = {k: v for k, v in receipt.items() if k != "integrity_sha256"}
+        if receipt.get("integrity_sha256") != digest(body):
+            raise TraceError("invalid native report integrity")
+        receipt = save_receipt(receipt)
+    if (
+        not isinstance(receipt, dict)
+        or set(receipt) != {"payload", "sha256"}
+        or digest(receipt["payload"]) != receipt["sha256"]
+    ):
+        raise TraceError("invalid audit checksum")
+    payload = receipt["payload"]
+    if (
+        not isinstance(payload, dict)
+        or payload.get("format") != "tracetrellis-audit/1"
+        or not isinstance(payload.get("sections"), list)
+        or not payload["sections"]
+    ):
+        raise TraceError("invalid audit format")
+    result = {}
+    for section in payload["sections"]:
+        if not isinstance(section, dict) or set(section) != {
+            "name",
+            "config",
+            "scope_runs",
+            "summary",
+        }:
+            raise TraceError("invalid audit section")
+        name = section["name"]
+        if not isinstance(name, str) or not name or name in result:
+            raise TraceError("duplicate or invalid audit section")
+        summary = section["summary"]
+        if (
+            not isinstance(section["config"], dict)
+            or not isinstance(section["scope_runs"], list)
+            or not isinstance(summary, dict)
+        ):
+            raise TraceError("invalid audit evidence")
+        for field in ("matched", "errors", "unknown_duration", "known_status"):
+            if type(summary.get(field)) is not int or summary[field] < 0:
+                raise TraceError("invalid count in audit evidence")
+        if (
+            summary["errors"] > summary["matched"]
+            or summary["unknown_duration"] > summary["matched"]
+            or summary["known_status"] > summary["matched"]
+        ):
+            raise TraceError("inconsistent audit counts")
+        if summary.get("max_ns") is not None and (
+            type(summary["max_ns"]) is not int or summary["max_ns"] < 0
+        ):
+            raise TraceError("invalid maximum duration")
+        if not isinstance(summary.get("services"), list) or any(
+            not isinstance(v, str) for v in summary["services"]
+        ):
+            raise TraceError("invalid services")
+        if not isinstance(summary.get("operations"), list) or any(
+            not isinstance(v, (list, tuple))
+            or len(v) != 2
+            or any(not isinstance(x, str) for x in v)
+            for v in summary["operations"]
+        ):
+            raise TraceError("invalid operations")
+        service_counts = summary.get("service_counts")
+        if service_counts is not None and (
+            not isinstance(service_counts, dict)
+            or any(
+                not isinstance(k, str) or type(v) is not int or v < 0
+                for k, v in service_counts.items()
+            )
+            or sum(service_counts.values()) != summary["matched"]
+        ):
+            raise TraceError("invalid service count evidence")
+        identities = summary.get("error_identities")
+        if identities is not None and (
+            not isinstance(identities, list)
+            or any(
+                not isinstance(v, str)
+                or len(v) != 64
+                or any(c not in "0123456789abcdef" for c in v)
+                for v in identities
+            )
+            or len(set(identities)) != len(identities)
+            or len(identities) != summary["errors"]
+        ):
+            raise TraceError("invalid error identity evidence")
+        result[name] = section
+    return result
+
+
+def compare_receipts(before, after):
+    left, right = read_receipt(before), read_receipt(after)
+    rows = []
+    for name in sorted(left.keys() | right.keys()):
+        a, b = left.get(name), right.get(name)
+        comparable = (
+            a is not None
+            and b is not None
+            and a["config"] == b["config"]
+            and a["scope_runs"] == b["scope_runs"]
+        )
+        row = {
+            "section": name,
+            "comparable": comparable,
+            "reason": None if comparable else "section/config/scope changed",
+        }
+        if comparable:
+            row["matched_delta"] = b["summary"]["matched"] - a["summary"]["matched"]
+            for field, function in METRICS.items():
+                row[field] = function(a["summary"], b["summary"])
+        rows.append(row)
+    return {"format": "tracetrellis-audit-diff/1", "sections": rows, "raw_values_included": False}
+
+
+METRICS = {}
