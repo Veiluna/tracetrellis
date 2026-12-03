@@ -1,6 +1,6 @@
-# TraceTrellis v3.1.0 — Error count changes / 错误计数变化
+# TraceTrellis v3.2.0 — Unknown duration changes / 未知时长变化
 
-[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.1.0/tracetrellis.pyz) · Python 3.11+ · MIT
+[Download standalone pyz / 下载独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.2.0/tracetrellis.pyz) · Python 3.11+ · MIT
 
 Single-file demo in an empty directory / 空目录只放一个 pyz：
 
@@ -26,7 +26,8 @@ Actual output, selected fields / 实际输出节选（[完整输出](docs/DEMO.j
     "comparable": true,
     "reason": null,
     "matched_delta": 0,
-    "errors_delta": 1
+    "errors_delta": 1,
+    "unknown_delta": 1
   }
 }
 ```

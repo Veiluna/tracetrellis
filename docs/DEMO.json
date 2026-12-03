@@ -6,14 +6,16 @@
       "comparable": true,
       "reason": null,
       "matched_delta": 0,
-      "errors_delta": 1
+      "errors_delta": 1,
+      "unknown_delta": 1
     },
     {
       "section": "overview",
       "comparable": true,
       "reason": null,
       "matched_delta": 0,
-      "errors_delta": 1
+      "errors_delta": 1,
+      "unknown_delta": 1
     }
   ],
   "raw_values_included": false
