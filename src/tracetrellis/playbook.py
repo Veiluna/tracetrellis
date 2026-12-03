@@ -136,3 +136,11 @@ def status_selector(value):
 
 SELECTORS["status"] = status_selector
 FILTERS["status"] = lambda span, value: span.get("status") == value
+
+
+def operation_selector(value):
+    named(value, "operation")
+
+
+SELECTORS["operation"] = operation_selector
+FILTERS["operation"] = lambda span, value: span["name"] == value

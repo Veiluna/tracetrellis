@@ -8,7 +8,7 @@
       "config": {
         "name": "overview",
         "analysis": "runs",
-        "status": "error"
+        "operation": "prepare"
       },
       "scope_runs": [
         "synthetic"
@@ -127,5 +127,5 @@
       }
     }
   ],
-  "integrity_sha256": "fc95adb33d8a741bb2a2acc8024a4a6921ef9757a57fc4912de4cc24e7d3e355"
+  "integrity_sha256": "485c5a436e09d2e8db5289f3446127e3963007277cf161a3fb0d99b48e5c3c05"
 }

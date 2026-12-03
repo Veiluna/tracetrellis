@@ -1,3 +1,3 @@
-# Validation v2.3.0
+# Validation v2.4.0
 
-Python 3.11.17: 98 cumulative tests; Python 3.14.7: 98 cumulative tests. Ruff passed. Both interpreter builds are byte-identical: `01b048a740c5d9190f67bb53633ddc2ab1cca6ef54f176d520fb82ad85fb2881`. Both single-pyz empty-directory demos passed. Accepted independent-review regression tests passed; full logs use review-python suffix. Implementation test record; release follows independent review.
+Python 3.11.17: 100 cumulative tests; Python 3.14.7: 100 cumulative tests. Ruff passed. Both interpreter builds are byte-identical: `059ef1fa1fcb5bde17c95ac8d8a226cbfaafc63492f1f5bda46f134bb910b8f0`. Both single-pyz empty-directory demos passed. Accepted independent-review regression tests passed; full logs use review-python suffix. Implementation test record; release follows independent review.
