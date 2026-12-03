@@ -21,6 +21,7 @@ Optional section selectors (all combine):
 - `status`: "error" — exact reported status.
 - `operation`: "request" — exact operation name.
 - `missing_duration`: true — missing interval; false selects known intervals.
+- `min_ns`: 50 — nonnegative integer; excludes unknown intervals.
 
 ## Explicit local notebook
 

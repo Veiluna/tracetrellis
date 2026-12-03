@@ -153,3 +153,12 @@ def missing_selector(value):
 
 SELECTORS["missing_duration"] = missing_selector
 FILTERS["missing_duration"] = lambda span, value: (duration_ns(span) is None) == value
+
+
+def minimum_selector(value):
+    if type(value) is not int or value < 0:
+        raise TraceError("min_ns must be a nonnegative integer")
+
+
+SELECTORS["min_ns"] = minimum_selector
+FILTERS["min_ns"] = lambda span, value: duration_ns(span) is not None and duration_ns(span) >= value
