@@ -1,8 +1,8 @@
-# TraceTrellis v3.23.0 · Composite identity export
+# TraceTrellis v3.24.0 · Session investigation selection
 
-[Download v3.23.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.23.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
+[Download v3.24.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.24.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
 
-**导出标明各部分的组合身份**
+**在会话调查清单保留所选 span**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-trace.json` → Preview file → Confirm import. Observe 7 spa
 
 选择生成的 `synthetic-trace.json` → Preview file → Confirm import，可看到 baseline/candidate 两个 run 共 7 个 span，其中 1 个耗时未知。选择 run 后打开 span。仅预览不写入。自己的外部 native trace 或 OTLP JSON 也走同一文件选择入口。
 
-Current release demonstration / 本版可判定演示：Export composite identity from baseline root: JSON contains exactly run_id=baseline, trace_id=trace-01, span_id=root. / baseline/root 导出的 JSON 分别标明三个身份部分。
+Current release demonstration / 本版可判定演示：Add an open span to investigation, change operation search, then Investigation list: on retrieves the saved span. / 加入调查后改变操作筛选，再打开调查清单可取回所选项。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable empty and populated onboarding / 空库和已有数据的可操作入门导航
@@ -35,6 +35,7 @@ Cumulative operations / 累积操作:
 - v3.21.0: Exception-only event view / 只看异常事件并恢复全部事件
 - v3.22.0: Attribute key search and clear / 按属性键搜索并清除
 - v3.23.0: Composite identity export / 导出标明各部分的组合身份
+- v3.24.0: Session investigation selection / 在会话调查清单保留所选 span
 
 ---
 
