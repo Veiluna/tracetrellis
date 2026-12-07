@@ -148,6 +148,10 @@ ux.detail.push((data,box)=>uxButton("list-children","列出直接孩子",async()
 
 let exceptionOnly=false;function eventFilter(){for(const e of document.querySelectorAll("#events .event"))e.hidden=exceptionOnly&&e.dataset.exception!=="true";}document.addEventListener("ux-detail",eventFilter);ux.detail.push((data,box)=>uxButton("exception-only","事件范围："+(exceptionOnly?"仅异常":"全部"),()=>{exceptionOnly=!exceptionOnly;uxDetail();},box));
 
+// v3.22.0 · Attribute key search and clear
+
+let attributeQuery="";function attributeFilter(){if($("attributes"))$("attributes").textContent=JSON.stringify(Object.fromEntries(Object.entries(ux.data.span.attributes||{}).filter(([k])=>k.toLowerCase().includes(attributeQuery.toLowerCase()))),null,2);}document.addEventListener("ux-detail",attributeFilter);ux.detail.push((data,box)=>{const input=node("input");input.id="attribute-search";input.placeholder="搜索属性键";input.setAttribute("aria-label","搜索属性键");input.value=attributeQuery;input.addEventListener("input",()=>{attributeQuery=input.value;attributeFilter();});box.append(input);uxButton("clear-attributes","清除属性搜索",()=>{attributeQuery="";uxDetail();},box);});
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
