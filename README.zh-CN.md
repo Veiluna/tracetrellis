@@ -1,6 +1,6 @@
-# TraceTrellis v3.19.0：跳到同 run/trace 的有效父节点
+# TraceTrellis v3.20.0：列出直接孩子并逐个导航
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.19.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.20.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面命令在空目录运行，生成示例文件；已有文件不会被覆盖。
 
@@ -14,7 +14,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 选择 `synthetic-trace.json` → 预览文件 → 确认导入，可看到 baseline/candidate 共 7 个 span，其中 1 个耗时未知。仅预览不写入数据库。然后选择 run 并打开 span。自己的 native trace 或 OTLP JSON 也使用相同的本地文件入口。
 
-本版可判定演示：**Open baseline retrieve then Open parent: evidence becomes baseline / trace-01 / root. Root reports no parent identifier. / baseline 的 retrieve 跳父节点后为同 run/trace 的 root；root 明确无父标识。**
+本版可判定演示：**Open baseline root then List direct children: 3 buttons; click one to open its composite identity. / baseline/root 直接孩子有 3 项，可点击打开对应组合身份。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -32,6 +32,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 - v3.17.0：按已观察服务筛选并查看范围计数
 - v3.18.0：打开最长的可信耗时 span
 - v3.19.0：跳到同 run/trace 的有效父节点
+- v3.20.0：列出直接孩子并逐个导航
 
 ## 其他既有入口
 

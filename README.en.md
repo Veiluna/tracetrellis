@@ -1,8 +1,8 @@
-# TraceTrellis v3.19.0 · Verified parent navigation in same run/trace
+# TraceTrellis v3.20.0 · Direct child navigation
 
-[Download v3.19.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.19.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
+[Download v3.20.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.20.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
 
-**跳到同 run/trace 的有效父节点**
+**列出直接孩子并逐个导航**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-trace.json` → Preview file → Confirm import. Observe 7 spa
 
 选择生成的 `synthetic-trace.json` → Preview file → Confirm import，可看到 baseline/candidate 两个 run 共 7 个 span，其中 1 个耗时未知。选择 run 后打开 span。仅预览不写入。自己的外部 native trace 或 OTLP JSON 也走同一文件选择入口。
 
-Current release demonstration / 本版可判定演示：Open baseline retrieve then Open parent: evidence becomes baseline / trace-01 / root. Root reports no parent identifier. / baseline 的 retrieve 跳父节点后为同 run/trace 的 root；root 明确无父标识。
+Current release demonstration / 本版可判定演示：Open baseline root then List direct children: 3 buttons; click one to open its composite identity. / baseline/root 直接孩子有 3 项，可点击打开对应组合身份。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable empty and populated onboarding / 空库和已有数据的可操作入门导航
@@ -31,6 +31,7 @@ Cumulative operations / 累积操作:
 - v3.17.0: Observed service counts and selector / 按已观察服务筛选并查看范围计数
 - v3.18.0: Deterministic longest-known-span navigation / 打开最长的可信耗时 span
 - v3.19.0: Verified parent navigation in same run/trace / 跳到同 run/trace 的有效父节点
+- v3.20.0: Direct child navigation / 列出直接孩子并逐个导航
 
 ---
 
