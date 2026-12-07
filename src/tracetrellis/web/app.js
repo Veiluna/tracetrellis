@@ -171,6 +171,10 @@ function conciseSpan(s){return {run_id:s.run_id,trace_id:s.trace_id,span_id:s.sp
 
 uxButton("compare-selected","对照两个已选 span",()=>{const selected=[...ux.chosen.values()];if(selected.length!==2){$("message").textContent="请恰好选择两个 span 进行对照。";return;}const [a,b]=selected;const delta=knownDuration(a)&&knownDuration(b)?String(BigInt(b.duration_ns)-BigInt(a.duration_ns)):null;const result=node("pre",JSON.stringify({before:conciseSpan(a),after:conciseSpan(b),duration_delta_ns:delta,scope:"已选组合身份；未知耗时不参与差值"},null,2));result.id="span-comparison";$("span-comparison")?.remove();tools.after(result);},tools);
 
+// v3.27.0 · Preserved run-switch filters and clear
+
+$("run").addEventListener("change",()=>{ux.focus=null;refresh();});uxButton("clear-all","清除全部列表筛选",async()=>{$("run").value="";$("service").value="";$("status").value="";$("min-ms").value="";nameSearch.value="";errorsOnly=false;errorsButton.textContent="只看错误：关闭";unknownOnly=false;unknownButton.textContent="只看未知耗时：关闭";durationSort=false;observedService.value="";ux.focus=null;chosenOnly=false;chosenView.textContent="调查清单：关闭";await refresh();},tools);
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
