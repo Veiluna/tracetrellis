@@ -2,12 +2,12 @@
 let config = {}, currentSpans = [], pendingImport = null;
 const $ = id => document.getElementById(id);
 function node(tag, text, cls) {const n=document.createElement(tag); if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
-async function api(path, options) {const response=await fetch(path,options);const value=await response.json();if(!response.ok)throw new Error(value.error||"Request failed");return value;}
-function ms(value){return value===null||value===undefined?"unknown":(Number(BigInt(value))/1e6).toFixed(2)+" ms";}
+async function api(path, options) {const response=await fetch(path,options);const value=await response.json();if(!response.ok)throw new Error(value.error||"请求失败");return value;}
+function ms(value){return value===null||value===undefined?"未知":(Number(BigInt(value))/1e6).toFixed(2)+" ms";}
 function metric(label,value){const n=node("div",undefined,"metric");n.append(node("small",label),node("strong",value));return n;}
-async function refresh(){try{const q=new URLSearchParams({run:$("run").value,service:$("service").value,status:$("status").value,min_ms:$("min-ms").value});const data=await api("/api/spans?"+q);currentSpans=data.spans;$("spans").replaceChildren();$("span-count").textContent=data.spans.length+" RECORDS";for(const s of data.spans){const row=node("button",undefined,"span-row");const left=node("span");left.append(node("span",s.service+" / "+s.status,"status "+s.status),node("span",s.name,"operation"),node("span",s.run_id+" · "+s.span_id,"meta"));row.append(left,node("span",ms(s.duration_ns),"duration"));row.addEventListener("click",()=>showSpan(s,row));$("spans").append(row);}$("usage").textContent="LLM USAGE / input "+data.tokens.reported_input_tokens+" · output "+data.tokens.reported_output_tokens+" reported tokens / "+data.tokens.reported+" complete · "+data.tokens.partial+" partial · "+data.tokens.unknown+" unknown spans";renderWaterfall(data.waterfall);$("span-count").textContent=data.spans.length+" RECORDS · p50 "+ms(data.statistics.p50_ns)+" / p95 "+ms(data.statistics.p95_ns)+" · n="+data.statistics.known+" / unknown="+data.statistics.unknown;const unknown=data.spans.filter(s=>s.duration_ns===null).length;$("metrics").replaceChildren(metric("SPANS",data.spans.length),metric("FAILED",data.spans.filter(s=>s.failed).length),metric("UNKNOWN DURATION",unknown),metric("GRAPH DIAGNOSTICS",data.diagnostics.orphans.length+data.diagnostics.cycles.length));$("message").textContent=data.spans.length?"": "No spans match these filters.";}catch(e){$("message").textContent=e.message;}}
-function renderWaterfall(data){const box=$("waterfall");box.replaceChildren();for(const r of data.rows){const row=node("div",undefined,"water-row");row.append(node("span",r.service+" / "+r.name,"water-label"));const track=node("div",undefined,"water-track");if(r.width_pct===null){track.append(node("span","unknown endpoints","water-unknown"));}else{const bar=node("div",undefined,"water-bar"+(r.status==="error"?" error":""));bar.style.left=r.offset_pct+"%";bar.style.width=r.width_pct+"%";bar.title=r.name+" · "+ms(r.duration_ns);track.append(bar);}row.append(track,node("span",ms(r.duration_ns),"water-duration"));box.append(row);}}
-async function showSpan(s,row){try{for(const r of document.querySelectorAll(".span-row"))r.classList.remove("active");if(row)row.classList.add("active");const data=await api("/api/span?"+new URLSearchParams({run_id:s.run_id,trace_id:s.trace_id,span_id:s.span_id}));const d=$("detail");d.replaceChildren(node("p",s.name,"detail-name"),node("p",s.run_id+" / "+s.trace_id+" / "+s.span_id,"detail-meta"),node("p",data.health.status+" · "+data.health.exception_events+" exception events","detail-meta"),node("p","Self time: "+ms(data.self_time.self_ns)+" / upper bound: "+ms(data.self_time.self_upper_bound_ns)+" / unknown children: "+data.self_time.unknown_children+" / "+(data.self_time.diagnostics.join(", ")||"valid parent graph"),"detail-meta"),node("h3","Attributes"),node("pre",JSON.stringify(data.span.attributes||{},null,2)),node("h3","Event timeline"));for(const e of data.timeline){const item=node("div",undefined,"event "+(e.name==="exception"?"exception":""));item.append(node("strong",e.name),node("small",e.at_ns===null||e.at_ns===undefined?"unknown timestamp":e.at_ns+" ns"),node("pre",JSON.stringify(e.attributes||{},null,2)));d.append(item);}if(!data.timeline.length)d.append(node("p","No events reported.","empty"));}catch(e){$("message").textContent=e.message;}}
+async function refresh(){try{const q=new URLSearchParams({run:$("run").value,service:$("service").value,status:$("status").value,min_ms:$("min-ms").value});const data=await api("/api/spans?"+q);currentSpans=data.spans;$("spans").replaceChildren();$("span-count").textContent=data.spans.length+" 条记录";for(const s of data.spans){const row=node("button",undefined,"span-row");const left=node("span");left.append(node("span",s.service+" / "+s.status,"status "+s.status),node("span",s.name,"operation"),node("span",s.run_id+" · "+s.span_id,"meta"));row.append(left,node("span",ms(s.duration_ns),"duration"));row.addEventListener("click",()=>showSpan(s,row));$("spans").append(row);}$("usage").textContent="LLM 用量 / 已报告输入 "+data.tokens.reported_input_tokens+" · 已报告输出 "+data.tokens.reported_output_tokens+" 个 token / "+data.tokens.reported+" 项完整 · "+data.tokens.partial+" 项部分 · "+data.tokens.unknown+" 项未知 span";renderWaterfall(data.waterfall);$("span-count").textContent=data.spans.length+" 条记录 · p50 "+ms(data.statistics.p50_ns)+" / p95 "+ms(data.statistics.p95_ns)+" · n="+data.statistics.known+" / 未知="+data.statistics.unknown;const unknown=data.spans.filter(s=>s.duration_ns===null).length;$("metrics").replaceChildren(metric("SPAN 数量",data.spans.length),metric("失败数量",data.spans.filter(s=>s.failed).length),metric("耗时未知",unknown),metric("图结构诊断",data.diagnostics.orphans.length+data.diagnostics.cycles.length));$("message").textContent=data.spans.length?"": "没有 span 匹配当前筛选。";}catch(e){$("message").textContent=zhError(e.message);}}
+function renderWaterfall(data){const box=$("waterfall");box.replaceChildren();for(const r of data.rows){const row=node("div",undefined,"water-row");row.append(node("span",r.service+" / "+r.name,"water-label"));const track=node("div",undefined,"water-track");if(r.width_pct===null){track.append(node("span","起止时间未知","water-unknown"));}else{const bar=node("div",undefined,"water-bar"+(r.status==="error"?" error":""));bar.style.left=r.offset_pct+"%";bar.style.width=r.width_pct+"%";bar.title=r.name+" · "+ms(r.duration_ns);track.append(bar);}row.append(track,node("span",ms(r.duration_ns),"water-duration"));box.append(row);}}
+async function showSpan(s,row){try{for(const r of document.querySelectorAll(".span-row"))r.classList.remove("active");if(row)row.classList.add("active");const data=await api("/api/span?"+new URLSearchParams({run_id:s.run_id,trace_id:s.trace_id,span_id:s.span_id}));const d=$("detail");d.replaceChildren(node("p",s.name,"detail-name"),node("p",s.run_id+" / "+s.trace_id+" / "+s.span_id,"detail-meta"),node("p",data.health.status+" · "+data.health.exception_events+" 个异常事件","detail-meta"),node("p","自身耗时："+ms(data.self_time.self_ns)+" / 上界："+ms(data.self_time.self_upper_bound_ns)+" / 耗时未知的孩子："+data.self_time.unknown_children+" / "+(data.self_time.diagnostics.join(", ")||"父节点图有效"),"detail-meta"),node("h3","属性"),node("pre",JSON.stringify(data.span.attributes||{},null,2)),node("h3","事件时间线"));for(const e of data.timeline){const item=node("div",undefined,"event "+(e.name==="exception"?"exception":""));item.append(node("strong",e.name),node("small",e.at_ns===null||e.at_ns===undefined?"时间戳未知":e.at_ns+" ns"),node("pre",JSON.stringify(e.attributes||{},null,2)));d.append(item);}if(!data.timeline.length)d.append(node("p","未报告事件。","empty"));}catch(e){$("message").textContent=zhError(e.message);}}
 async function post(path,body){return api(path,{method:"POST",headers:{"Content-Type":"application/json","X-TraceTrellis-Token":config.token},body:JSON.stringify(body)});}
 let previewGeneration = 0;
 
@@ -15,7 +15,7 @@ function invalidatePreview() {
     previewGeneration++;
     pendingImport = null;
     $("confirm-import").disabled = true;
-    $("import-preview").textContent = "Preview this selection to confirm it.";
+    $("import-preview").textContent = "请先预览当前选择，再明确确认。";
 }
 
 async function previewImport() {
@@ -24,18 +24,18 @@ async function previewImport() {
     const file = $("import-file").files[0];
     const run = $("import-run").value;
     try {
-        if (!file) throw new Error("Select a JSON file first.");
-        if (file.size > 8 * 1024 * 1024) throw new Error("File exceeds the 8 MiB request limit.");
+        if (!file) throw new Error("请先选择 JSON 文件。");
+        if (file.size > 8 * 1024 * 1024) throw new Error("文件超过 8 MiB 请求限制。");
         const body = {document_text: await file.text(), run_id: run};
         if (generation !== previewGeneration) return;
         const preview = await post("/api/preview", body);
         if (generation !== previewGeneration) return;
         pendingImport = {...body, digest: preview.digest};
-        $("import-preview").textContent = preview.spans + " spans / " + preview.runs.join(", ");
+        $("import-preview").textContent = preview.spans + " 个 span / " + preview.runs.join(", ");
         $("confirm-import").disabled = false;
-        $("message").textContent = "Preview ready. Confirm to write this batch.";
+        $("message").textContent = "预览已就绪，确认后才写入本批数据。";
     } catch (error) {
-        if (generation === previewGeneration) $("message").textContent = error.message;
+        if (generation === previewGeneration) $("message").textContent = zhError(error.message);
     }
 }
 
@@ -46,18 +46,61 @@ async function commitImport(){if(!pendingImport)return;
     $("confirm-import").disabled = true;
     try {
         const result = await post("/api/import", body);
-        if (generation === previewGeneration) $("import-preview").textContent = result.inserted+" inserted / "+result.unchanged+" unchanged";
-        config=await api("/api/config");const value=$("run").value;$("run").replaceChildren(node("option","All runs"));$("run").firstChild.value="";for(const run of config.runs){const o=node("option",run);o.value=run;$("run").append(o);}$("run").value=value;for(const id of ["before","after"]){if($(id)){$(id).replaceChildren();for(const run of config.runs){const o=node("option",run);o.value=run;$(id).append(o);}}}if($("after")&&config.runs.length>1)$("after").selectedIndex=1;await refresh();}catch(e){$("message").textContent=e.message;}}
+        if (generation === previewGeneration) $("import-preview").textContent = result.inserted+" 项已导入 / "+result.unchanged+" 项保持不变";
+        config=await api("/api/config");const value=$("run").value;$("run").replaceChildren(node("option","全部 run"));$("run").firstChild.value="";for(const run of config.runs){const o=node("option",run);o.value=run;$("run").append(o);}$("run").value=value;for(const id of ["before","after"]){if($(id)){$(id).replaceChildren();for(const run of config.runs){const o=node("option",run);o.value=run;$(id).append(o);}}}if($("after")&&config.runs.length>1)$("after").selectedIndex=1;await refresh();}catch(e){$("message").textContent=zhError(e.message);}}
 function groupTotal(group) {
     const cell = node("td");
     if (group) {
         cell.append(node("div", ms(group.total_duration_ns)),
-                    node("small", group.known + " known / " + group.unknown + " unknown / " + group.count + " total"));
+                    node("small", group.known + " 项已知 / " + group.unknown + " 项未知 / " + group.count + " 项总数"));
     } else {
-        cell.textContent = "absent";
+        cell.textContent = "未出现";
     }
     return cell;
 }
-async function compareRuns(){try{const data=await api("/api/compare?"+new URLSearchParams({before:$("before").value,after:$("after").value}));const table=node("table",undefined,"compare-table");const header=node("tr");for(const t of ["SERVICE / OPERATION","BASELINE TOTAL","CANDIDATE TOTAL","P95 BEFORE / AFTER · KNOWN n","DELTA"]){header.append(node("th",t));}table.append(header);for(const r of data.groups){const row=node("tr");row.append(node("td",r.service+" / "+r.name),groupTotal(r.before),groupTotal(r.after));row.append(node("td",(r.before?ms(r.before.p95_ns)+" ("+r.before.known+")":"absent")+" / "+(r.after?ms(r.after.p95_ns)+" ("+r.after.known+")":"absent")));const delta=node("td",r.duration_delta_ns===null?"unknown":ms(r.duration_delta_ns),r.duration_delta_ns>0?"positive":"negative");row.append(delta);table.append(row);}$("comparison").replaceChildren(table);}catch(e){$("message").textContent=e.message;}}
-async function init(){try{config=await api("/api/config");for(const run of config.runs){for(const id of ["before","after"]){const o=node("option",run);o.value=run;$(id).append(o);}const option=node("option",run);option.value=run;$("run").append(option);}$("compare").addEventListener("click",compareRuns);if(config.runs.length>1)$("after").selectedIndex=1;$("preview").addEventListener("click",previewImport);$("confirm-import").addEventListener("click",commitImport);$("import-file").addEventListener("change",invalidatePreview);$("import-run").addEventListener("input",invalidatePreview);$("refresh").addEventListener("click",refresh);await refresh();}catch(e){$("message").textContent=e.message;}}
+async function compareRuns(){try{const data=await api("/api/compare?"+new URLSearchParams({before:$("before").value,after:$("after").value}));const table=node("table",undefined,"compare-table");const header=node("tr");for(const t of ["服务 / 操作","基线总耗时","候选总耗时","前后 P95 · 已知样本数","差值"]){header.append(node("th",t));}table.append(header);for(const r of data.groups){const row=node("tr");row.append(node("td",r.service+" / "+r.name),groupTotal(r.before),groupTotal(r.after));row.append(node("td",(r.before?ms(r.before.p95_ns)+" ("+r.before.known+")":"未出现")+" / "+(r.after?ms(r.after.p95_ns)+" ("+r.after.known+")":"未出现")));const delta=node("td",ms(r.duration_delta_ns),r.duration_delta_ns>0?"positive":"negative");row.append(delta);table.append(row);}$("comparison").replaceChildren(table);}catch(e){$("message").textContent=zhError(e.message);}}
+async function init(){try{config=await api("/api/config");for(const run of config.runs){for(const id of ["before","after"]){const o=node("option",run);o.value=run;$(id).append(o);}const option=node("option",run);option.value=run;$("run").append(option);}$("compare").addEventListener("click",compareRuns);if(config.runs.length>1)$("after").selectedIndex=1;$("preview").addEventListener("click",previewImport);$("confirm-import").addEventListener("click",commitImport);$("import-file").addEventListener("change",invalidatePreview);$("import-run").addEventListener("input",invalidatePreview);$("refresh").addEventListener("click",refresh);await refresh();}catch(e){$("message").textContent=zhError(e.message);}}
 init();
+
+// v3.10.0 · Actionable empty and populated onboarding
+
+// Investigation controls operate only on the explicitly returned collection.
+const ux = {filters: [], detail: [], actions: [], chosen: new Map(), focus: null, selected: null};
+const identity = s => JSON.stringify([s.run_id,s.trace_id,s.span_id]);
+const knownDuration = s => s.duration_ns !== null && s.duration_ns !== undefined;
+function uxButton(id,text,fn,parent){const b=node("button",text);b.id=id;b.type="button";b.addEventListener("click",()=>Promise.resolve().then(fn).catch(e=>$("message").textContent=zhError(e.message)));parent.append(b);return b;}
+const tools=node("section",undefined,"filters");tools.id="investigation-tools";document.querySelector(".workspace").before(tools);
+const scope=node("p");scope.id="scope";tools.before(scope);
+const originalRefresh=refresh;
+refresh=async function(){await originalRefresh();if(ux.focus)currentSpans=currentSpans.filter(s=>s.run_id===ux.focus.run&&s.trace_id===ux.focus.trace);uxRender();};
+function uxRows(){return ux.filters.reduce((rows,filter)=>filter(rows),currentSpans.slice());}
+function uxRender(){const rows=uxRows();$("spans").replaceChildren();for(const s of rows){const b=node("button",s.service+" / "+s.status+" · "+s.name+" · "+ms(s.duration_ns)+" · "+s.run_id+" / "+s.trace_id+" / "+s.span_id,"span-row");b.dataset.identity=identity(s);b.addEventListener("click",()=>showSpan(s,b));$("spans").append(b);}$("span-count").textContent=rows.length+" 项匹配 / "+currentSpans.length+" 项实际返回";$("scope").textContent="列表筛选仅作用于当前后端实际返回集合。上方概览对应后端响应。"+(rows.length?"打开 span 查看证据。":"没有匹配项。请清除筛选或导入本地文件。");for(const fn of ux.actions)fn(rows);}
+let detailGeneration = 0;
+showSpan = async function (span) {
+    const generation = ++detailGeneration;
+    const key = identity(span);
+    ux.selected = null;
+    ux.data = null;
+    $("detail").textContent = "正在读取所选 span 的详情…";
+    for (const row of document.querySelectorAll(".span-row")) {
+        row.classList.toggle("active", row.dataset.identity === key);
+    }
+    try {
+        const query = new URLSearchParams({run_id:span.run_id, trace_id:span.trace_id, span_id:span.span_id});
+        const detail = await api("/api/span?" + query);
+        if (generation !== detailGeneration) return;
+        if (identity(detail.span) !== key) throw Error("返回详情的组合身份与请求不一致。");
+        ux.selected = span;
+        ux.data = detail;
+        uxDetail();
+    } catch (error) {
+        if (generation !== detailGeneration) return;
+        $("detail").textContent = "读取详情失败：" + zhError(error.message);
+    }
+};
+function uxDetail(){if(!ux.data)return;const data=ux.data,s=data.span,d=$("detail");d.replaceChildren(node("h3",s.name),node("p",s.run_id+" / "+s.trace_id+" / "+s.span_id),node("p","观测状态："+data.health.status+" / 耗时："+ms(ux.selected.duration_ns)),node("p","自身耗时："+ms(data.self_time.self_ns)+" / 上界："+ms(data.self_time.self_upper_bound_ns)));d.append(node("p","异常事件数："+data.health.exception_events+" / 耗时未知的孩子："+data.self_time.unknown_children+" / 图诊断："+(data.self_time.diagnostics.join(", ")||"父节点图有效")));const extra=node("div");extra.id="detail-tools";d.append(extra);for(const fn of ux.detail)fn(data,extra);const attrs=node("pre",JSON.stringify(data.span.attributes||{},null,2));attrs.id="attributes";d.append(node("h3","属性"),attrs);const events=node("div");events.id="events";d.append(node("h3","事件"),events);for(const e of data.timeline){const item=node("div",e.name+" / "+(e.at_ns??"时间戳未知")+"\n"+JSON.stringify(e.attributes||{}),"event");item.dataset.exception=String(e.name==="exception");events.append(item);}if(!data.timeline.length)events.append(node("p","未报告事件。"));document.dispatchEvent(new Event("ux-detail"));}
+const start=node("nav");start.id="getting-started";document.querySelector("header").after(start);uxButton("go-import","1 · 导入本地文件",()=>$("import-file").click(),start);uxButton("go-run","2 · 选择 run",()=>$("run").focus(),start);uxButton("go-span","3 · 打开首个返回的 span",()=>{if(uxRows().length)return showSpan(uxRows()[0]);$("message").textContent="尚无 span。请选择文件，预览后明确确认导入。";},start);
+
+// 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
+function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
+const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};

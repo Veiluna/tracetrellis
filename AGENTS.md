@@ -1,5 +1,7 @@
-# Repository workflow
+# TraceTrellis 项目约定
 
-Use Python 3.11+ and the standard library. Preserve unknown fields, missing measurements and transaction boundaries. Add behavioral tests before implementation. Run the cumulative tests and build the standalone zipapp twice, checking byte equality. Keep generated databases, private generators, local paths and user data out of the repository.
+使用 Python 3.11+ 与标准库。保留未知字段、缺失测量和事务边界。先添加失败的行为验收，再实现。运行累积测试，两个解释器构建独立 zipapp 并核对字节相同。生成数据库、私人生成器、本地绝对路径和用户数据不得进入发布源码。
 
-For this repository only, the owner authorizes independent fresh-session diff review, autonomous correction of findings, re-review and release after checks pass; individual findings do not require owner approval. Implementation and review must be different sessions. Publish only through the authorized Veiluna identity. Do not claim replay fixtures as live service measurements.
+本项目所有者授权维护代理独立实施、在全新会话按实际 diff 评审、自动处理评审意见并复审，通过检查与独立复审后直接发布；不需要用户逐条审核。实现与评审必须属于不同会话。仅通过授权身份 Veiluna 发布；不得把合成回放描述为真实服务测量。旧 tag 不修改。实现代理本轮不自行 git 或发布，由主维护代理统一执行。
+
+页面默认简体中文，覆盖现有及新增静态与动态控件、说明、导航、placeholder、aria、空态、错误、导出、独立 HTML 报告与打印交接页。README.md 与中文用法页使用简体中文正文；英文可保留独立链接。机器字段、代码、命令、用户文本、版本与哈希保持原样。每个新版本以真实 Chromium 验证默认语言和功能。

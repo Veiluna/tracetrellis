@@ -249,7 +249,7 @@ def report(result):
         ),
     }
     return (
-        "<!doctype html><html><meta charset=utf-8><title>Trace audit summary</title><h1>Trace audit summary</h1><pre>"
+        "<!doctype html><html lang=zh-CN><meta charset=utf-8><title>Trace 审计摘要</title><h1>Trace 审计摘要</h1><pre>"
         + escape(json.dumps(safe, sort_keys=True))
         + "</pre></html>"
     )

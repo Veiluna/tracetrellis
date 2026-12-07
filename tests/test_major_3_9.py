@@ -62,7 +62,7 @@ class Acceptance(unittest.TestCase):
         from tracetrellis.audit import report
 
         text = report(result)
-        self.assertIn("Trace audit summary", text)
+        self.assertIn("Trace 审计摘要", text)
         self.assertNotIn("secret-value", text)
         self.assertNotIn("worker", text)
 

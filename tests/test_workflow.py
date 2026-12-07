@@ -270,7 +270,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("&lt;img", html)
         self.assertNotIn("<img", html)
         self.assertNotIn("<script", html)
-        self.assertIn("known / unknown", html)
+        self.assertIn("已知 / 未知", html)
         self.assertIn("nearest-rank", html)
 
 
