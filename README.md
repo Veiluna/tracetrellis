@@ -1,6 +1,6 @@
-# TraceTrellis v3.27.0：跨 run 保留可适用筛选并一键清空
+# TraceTrellis v3.28.0：生成已知与未知计数的可打印范围摘要
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.27.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.28.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面命令在空目录运行，生成示例文件；已有文件不会被覆盖。
 
@@ -14,7 +14,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 选择 `synthetic-trace.json` → 预览文件 → 确认导入，可看到 baseline/candidate 共 7 个 span，其中 1 个耗时未知。仅预览不写入数据库。然后选择 run 并打开 span。自己的 native trace 或 OTLP JSON 也使用相同的本地文件入口。
 
-本版可判定演示：**搜索 retrieve 后切换两个 run，各剩一行且保留搜索；清空全部恢复 7 项。**
+本版可判定演示：**准备打印摘要显示匹配 7 项、未知耗时 1 项，不含属性值。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -40,6 +40,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 - v3.25.0：导出默认省略属性与事件正文的证据清单
 - v3.26.0：对照两个 span，未知耗时不参与差值
 - v3.27.0：跨 run 保留可适用筛选并一键清空
+- v3.28.0：生成已知与未知计数的可打印范围摘要
 
 ## 其他既有入口
 

@@ -1,6 +1,6 @@
 [project]
 name = "tracetrellis"
-version = "3.27.0"
+version = "3.28.0"
 description = "A local trace notebook with explicit unknowns"
 requires-python = ">=3.11"
 license = {text = "MIT"}
