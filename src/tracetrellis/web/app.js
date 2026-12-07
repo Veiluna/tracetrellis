@@ -184,7 +184,46 @@ $("run").addEventListener("change",()=>refreshCollection(null));uxButton("clear-
 
 // v3.28.0 · Printable scoped known/unknown handoff
 
-function traceScope(){return {collection:chosenOnly?"按存储组合身份保留的会话调查选择":"当前后端实际返回集合",retained_backend_controls:{...appliedControls,run:appliedControls.run||"实际返回的全部 run"},register_filters:chosenOnly?{suspended_for_saved_selection:true}:{operation:nameSearch.value,errors_only:errorsOnly,unknown_duration_only:unknownOnly,observed_service:observedService.value},focus:ux.focus,investigation_selection:chosenOnly,service_rate_focus:ux.rateScope?[...ux.rateScope]:null};}uxButton("print-scope","准备可打印范围摘要",()=>{const rows=uxRows(),report=node("section");report.id="print-summary";report.append(node("h2","Trace 调查交接摘要"),node("pre",JSON.stringify({scope:traceScope(),returned_count:currentSpans.length,matching_count:rows.length,known_duration:rows.filter(knownDuration).length,unknown_duration:rows.filter(s=>!knownDuration(s)).length,known_status:rows.filter(s=>["ok","error","unset"].includes(s.status)).length,unknown_status:rows.filter(s=>!["ok","error","unset"].includes(s.status)).length,limits:"仅反映本地存储的观测，不声称覆盖完整远端 trace；不含属性或事件正文。"},null,2)));uxButton("print-now","打印摘要",()=>window.print(),report);$("print-summary")?.remove();tools.after(report);},tools);
+function traceScope(){return {collection:chosenOnly?"按存储组合身份保留的会话调查选择":"当前后端实际返回集合",retained_backend_controls:{...appliedControls,run:appliedControls.run||"实际返回的全部 run"},register_filters:chosenOnly?{suspended_for_saved_selection:true}:{operation:nameSearch.value,errors_only:errorsOnly,unknown_duration_only:unknownOnly,observed_service:observedService.value},focus:ux.focus,investigation_selection:chosenOnly,service_rate_focus:rateService===null?null:uxRows().map(identity)};}uxButton("print-scope","准备可打印范围摘要",()=>{const rows=uxRows(),report=node("section");report.id="print-summary";report.append(node("h2","Trace 调查交接摘要"),node("pre",JSON.stringify({scope:traceScope(),returned_count:currentSpans.length,matching_count:rows.length,known_duration:rows.filter(knownDuration).length,unknown_duration:rows.filter(s=>!knownDuration(s)).length,known_status:rows.filter(s=>["ok","error","unset"].includes(s.status)).length,unknown_status:rows.filter(s=>!["ok","error","unset"].includes(s.status)).length,limits:"仅反映本地存储的观测，不声称覆盖完整远端 trace；不含属性或事件正文。"},null,2)));uxButton("print-now","打印摘要",()=>window.print(),report);$("print-summary")?.remove();tools.after(report);},tools);
+
+// v3.29.0 · Service failure rates with valid denominator
+
+let rateService = null;
+let rateTableOpen = false;
+const rateFilter = rows => rateService === null ? rows : rows.filter(span => span.service === rateService);
+ux.filters.push(rateFilter);
+
+function renderRates() {
+    if (!rateTableOpen) return;
+    const rows = ux.filters.filter(filter => filter !== rateFilter)
+        .reduce((items, filter) => filter(items), currentSpans.slice());
+    const groups = new Map();
+    for (const span of rows) {
+        if (!groups.has(span.service)) groups.set(span.service, []);
+        groups.get(span.service).push(span);
+    }
+    const box = node("section");
+    box.id = "service-failures-table";
+    box.append(node("h3", "服务失败率 · 仅以已知 ok/error 状态为有效分母"));
+    for (const [index,service] of [...groups.keys()].sort().entries()) {
+        const items = groups.get(service);
+        const failed = items.filter(span => span.status === "error").length;
+        const known = items.filter(span => span.status === "ok" || span.status === "error").length;
+        const rate = known ? (failed / known * 100).toFixed(1) + "%" : "失败率未知";
+        const label = service + " / " + failed + " 项失败 / " + known + " 项已知 / " +
+            (items.length - known) + " 项未设置或未知 / " + rate;
+        uxButton("service-rate-" + index, label, () => { rateService = service; uxRender(); }, box);
+    }
+    $("service-failures-table")?.remove();
+    tools.after(box);
+}
+uxButton("service-failures", "汇总已观察服务失败率", () => { rateTableOpen = true; renderRates(); }, tools);
+uxButton("clear-rate-scope", "清除服务失败率聚焦", () => { rateService = null; uxRender(); }, tools);
+$("clear-all").addEventListener("click", () => { rateService = null; });
+ux.actions.push(rows => {
+    renderRates();
+    if (rateService !== null) $("scope").textContent += " 服务失败率证据聚焦：" + rows.length + " 个组合身份。清除服务失败率聚焦可返回。";
+});
 
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}

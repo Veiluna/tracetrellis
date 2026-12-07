@@ -1,8 +1,8 @@
-# TraceTrellis v3.28.0 · Printable scoped known/unknown handoff
+# TraceTrellis v3.29.0 · Service failure rates with valid denominator
 
-[Download v3.28.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.28.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
+[Download v3.29.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.29.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
 
-**生成已知与未知计数的可打印范围摘要**
+**按服务显示失败率与有效分母并返回匹配集合**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-trace.json` → Preview file → Confirm import. Observe 7 spa
 
 选择生成的 `synthetic-trace.json` → Preview file → Confirm import，可看到 baseline/candidate 两个 run 共 7 个 span，其中 1 个耗时未知。选择 run 后打开 span。仅预览不写入。自己的外部 native trace 或 OTLP JSON 也走同一文件选择入口。
 
-Current release demonstration / 本版可判定演示：Prepare printable scope summary: matching_count=7, unknown_duration=1, and no attribute values. / 准备打印摘要显示匹配 7 项、未知耗时 1 项，不含属性值。
+Current release demonstration / 本版可判定演示：Summarize observed failure rates: model is 1 failed / 2 known; clicking its row returns the corresponding 2 spans. / 服务失败率中 model 为 1/2，点击返回对应 2 项证据。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable empty and populated onboarding / 空库和已有数据的可操作入门导航
@@ -40,6 +40,7 @@ Cumulative operations / 累积操作:
 - v3.26.0: Two-span known/unknown comparison / 对照两个 span，未知耗时不参与差值
 - v3.27.0: Preserved run-switch filters and clear / 跨 run 保留可适用筛选并一键清空
 - v3.28.0: Printable scoped known/unknown handoff / 生成已知与未知计数的可打印范围摘要
+- v3.29.0: Service failure rates with valid denominator / 按服务显示失败率与有效分母并返回匹配集合
 
 ---
 
