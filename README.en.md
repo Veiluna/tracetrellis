@@ -1,8 +1,8 @@
-# TraceTrellis v3.12.0 · Composite run/trace focus and exit
+# TraceTrellis v3.13.0 · Instant operation search in returned spans
 
-[Download v3.12.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.12.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
+[Download v3.13.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.13.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
 
-**聚焦同 run/trace 并退出**
+**对返回集合即时搜索操作名**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,12 +18,13 @@ Select `synthetic-trace.json` → Preview file → Confirm import. Observe 7 spa
 
 选择生成的 `synthetic-trace.json` → Preview file → Confirm import，可看到 baseline/candidate 两个 run 共 7 个 span，其中 1 个耗时未知。选择 run 后打开 span。仅预览不写入。自己的外部 native trace 或 OTLP JSON 也走同一文件选择入口。
 
-Current release demonstration / 本版可判定演示：Open a baseline span, Focus this run / trace: 4 rows remain; Exit trace focus restores 7. / 打开 baseline 的 span 并聚焦后剩 4 行，退出恢复 7 行。
+Current release demonstration / 本版可判定演示：Search retrieve: 2 matching / 7 returned; clear restores 7. / 搜索 retrieve 显示 2/7，清空恢复 7 行。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable empty and populated onboarding / 空库和已有数据的可操作入门导航
 - v3.11.0: Downloadable synthetic trace for deliberate import / 下载合成 trace，文件预览并确认后导入
 - v3.12.0: Composite run/trace focus and exit / 聚焦同 run/trace 并退出
+- v3.13.0: Instant operation search in returned spans / 对返回集合即时搜索操作名
 
 ---
 
