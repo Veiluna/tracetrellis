@@ -1,8 +1,8 @@
-# TraceTrellis v3.20.0 · Direct child navigation
+# TraceTrellis v3.21.0 · Exception-only event view
 
-[Download v3.20.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.20.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
+[Download v3.21.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.21.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
 
-**列出直接孩子并逐个导航**
+**只看异常事件并恢复全部事件**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-trace.json` → Preview file → Confirm import. Observe 7 spa
 
 选择生成的 `synthetic-trace.json` → Preview file → Confirm import，可看到 baseline/candidate 两个 run 共 7 个 span，其中 1 个耗时未知。选择 run 后打开 span。仅预览不写入。自己的外部 native trace 或 OTLP JSON 也走同一文件选择入口。
 
-Current release demonstration / 本版可判定演示：Open baseline root then List direct children: 3 buttons; click one to open its composite identity. / baseline/root 直接孩子有 3 项，可点击打开对应组合身份。
+Current release demonstration / 本版可判定演示：Open baseline retrieve: Events exceptions only hides cache.miss; switch to all restores it. / baseline/retrieve 的 cache.miss 在只看异常时隐藏，恢复全部后重现。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable empty and populated onboarding / 空库和已有数据的可操作入门导航
@@ -32,6 +32,7 @@ Cumulative operations / 累积操作:
 - v3.18.0: Deterministic longest-known-span navigation / 打开最长的可信耗时 span
 - v3.19.0: Verified parent navigation in same run/trace / 跳到同 run/trace 的有效父节点
 - v3.20.0: Direct child navigation / 列出直接孩子并逐个导航
+- v3.21.0: Exception-only event view / 只看异常事件并恢复全部事件
 
 ---
 

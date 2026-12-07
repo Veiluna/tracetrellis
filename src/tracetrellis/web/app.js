@@ -144,6 +144,10 @@ ux.detail.push((data,box)=>uxButton("open-parent","打开同 run / trace 的父�
 
 ux.detail.push((data,box)=>uxButton("list-children","列出直接孩子",async()=>{const s=data.span,all=await api("/api/spans?"+new URLSearchParams({run:s.run_id}));if(ux.data!==data)return;const children=all.spans.filter(c=>c.trace_id===s.trace_id&&c.parent_id===s.span_id);const list=node("div");list.id="children";for(const c of children)uxButton("child-"+children.indexOf(c),c.name+" / "+c.span_id,()=>showSpan(c),list);if(!children.length)list.append(node("p","此 run / trace 未观察到直接孩子。"));$("children")?.remove();box.append(list);},box));
 
+// v3.21.0 · Exception-only event view
+
+let exceptionOnly=false;function eventFilter(){for(const e of document.querySelectorAll("#events .event"))e.hidden=exceptionOnly&&e.dataset.exception!=="true";}document.addEventListener("ux-detail",eventFilter);ux.detail.push((data,box)=>uxButton("exception-only","事件范围："+(exceptionOnly?"仅异常":"全部"),()=>{exceptionOnly=!exceptionOnly;uxDetail();},box));
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
