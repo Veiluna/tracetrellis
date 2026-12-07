@@ -1,8 +1,8 @@
-# TraceTrellis v3.14.0 · Explicit error-only filter
+# TraceTrellis v3.15.0 · Known duration ranking with separate unknowns
 
-[Download v3.14.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.14.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
+[Download v3.15.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.15.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
 
-**只看明确错误并恢复全部**
+**按已知耗时降序，未知另列**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-trace.json` → Preview file → Confirm import. Observe 7 spa
 
 选择生成的 `synthetic-trace.json` → Preview file → Confirm import，可看到 baseline/candidate 两个 run 共 7 个 span，其中 1 个耗时未知。选择 run 后打开 span。仅预览不写入。自己的外部 native trace 或 OTLP JSON 也走同一文件选择入口。
 
-Current release demonstration / 本版可判定演示：Errors only shows 2 spans; disable it to restore 7. Unknown is excluded. / 只看错误显示 2 项，关闭恢复 7 项，未知不算错误。
+Current release demonstration / 本版可判定演示：Sort duration: longest first puts 160.00 ms first and unknown duration in a separate final group. / 按耗时排序后 160.00 ms 居首，未知耗时另列末尾。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable empty and populated onboarding / 空库和已有数据的可操作入门导航
@@ -26,6 +26,7 @@ Cumulative operations / 累积操作:
 - v3.12.0: Composite run/trace focus and exit / 聚焦同 run/trace 并退出
 - v3.13.0: Instant operation search in returned spans / 对返回集合即时搜索操作名
 - v3.14.0: Explicit error-only filter / 只看明确错误并恢复全部
+- v3.15.0: Known duration ranking with separate unknowns / 按已知耗时降序，未知另列
 
 ---
 

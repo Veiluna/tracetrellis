@@ -1,6 +1,6 @@
 {
   "project": "tracetrellis",
-  "version": "3.14.0",
+  "version": "3.15.0",
   "normal_entry": true,
   "packaged_asset": true,
   "cwd_outside_checkout": true,
