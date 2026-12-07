@@ -1,6 +1,6 @@
-# TraceTrellis v3.25.0：导出默认省略属性与事件正文的证据清单
+# TraceTrellis v3.26.0：对照两个 span，未知耗时不参与差值
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.25.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.26.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面命令在空目录运行，生成示例文件；已有文件不会被覆盖。
 
@@ -14,7 +14,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 选择 `synthetic-trace.json` → 预览文件 → 确认导入，可看到 baseline/candidate 共 7 个 span，其中 1 个耗时未知。仅预览不写入数据库。然后选择 run 并打开 span。自己的 native trace 或 OTLP JSON 也使用相同的本地文件入口。
 
-本版可判定演示：**导出所选清单包含组合标识与状态耗时，不含属性或事件正文。**
+本版可判定演示：**对照一个已知耗时项和 background，差值为 null。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -38,6 +38,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 - v3.23.0：导出标明各部分的组合身份
 - v3.24.0：在会话调查清单保留所选 span
 - v3.25.0：导出默认省略属性与事件正文的证据清单
+- v3.26.0：对照两个 span，未知耗时不参与差值
 
 ## 其他既有入口
 
