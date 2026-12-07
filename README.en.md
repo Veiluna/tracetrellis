@@ -1,8 +1,8 @@
-# TraceTrellis v3.17.0 · Observed service counts and selector
+# TraceTrellis v3.18.0 · Deterministic longest-known-span navigation
 
-[Download v3.17.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.17.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
+[Download v3.18.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.18.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
 
-**按已观察服务筛选并查看范围计数**
+**打开最长的可信耗时 span**
 
 Typical task / 典型任务：inspect local synthetic evidence using one standalone download / 用单个下载产物检查本地合成证据。
 
@@ -18,7 +18,7 @@ Select `synthetic-trace.json` → Preview file → Confirm import. Observe 7 spa
 
 选择生成的 `synthetic-trace.json` → Preview file → Confirm import，可看到 baseline/candidate 两个 run 共 7 个 span，其中 1 个耗时未知。选择 run 后打开 span。仅预览不写入。自己的外部 native trace 或 OTLP JSON 也走同一文件选择入口。
 
-Current release demonstration / 本版可判定演示：Select observed service model (2 returned): 2 model rows remain. / 选择 model (2 returned)，只剩 2 个 model 行。
+Current release demonstration / 本版可判定演示：Open longest known span selects candidate / trace-01 / root; enable Unknown duration and the button is disabled. / 最长已知项为 candidate/root；只看未知耗时时该入口禁用。
 
 Cumulative operations / 累积操作:
 - v3.10.0: Actionable empty and populated onboarding / 空库和已有数据的可操作入门导航
@@ -29,6 +29,7 @@ Cumulative operations / 累积操作:
 - v3.15.0: Known duration ranking with separate unknowns / 按已知耗时降序，未知另列
 - v3.16.0: Unknown-duration evidence filter / 只看耗时未知并检查证据
 - v3.17.0: Observed service counts and selector / 按已观察服务筛选并查看范围计数
+- v3.18.0: Deterministic longest-known-span navigation / 打开最长的可信耗时 span
 
 ---
 

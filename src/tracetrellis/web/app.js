@@ -132,6 +132,10 @@ let unknownOnly=false;const unknownButton=uxButton("unknown-only","只看未知�
 
 const observedService=node("select");observedService.id="observed-service";observedService.setAttribute("aria-label","返回集合中已观察的服务");tools.append(observedService);observedService.addEventListener("change",uxRender);ux.filters.push(rows=>observedService.value&&currentSpans.some(s=>s.service===observedService.value)?rows.filter(s=>s.service===observedService.value):rows);ux.actions.push(()=>{const old=observedService.value,counts=new Map();for(const s of currentSpans)counts.set(s.service,(counts.get(s.service)||0)+1);observedService.replaceChildren(node("option","全部已观察服务"));observedService.firstChild.value="";for(const [service,count] of [...counts].sort()){const o=node("option",service+" ("+count+" 项实际返回)");o.value=service;observedService.append(o);}if(counts.has(old))observedService.value=old;});
 
+// v3.18.0 · Deterministic longest-known-span navigation
+
+const longestButton=uxButton("open-longest","打开已知耗时最长的 span",()=>{const rows=uxRows().filter(knownDuration).sort((a,b)=>{const x=BigInt(a.duration_ns),y=BigInt(b.duration_ns);return x===y?identity(a).localeCompare(identity(b)):x>y?-1:1;});if(rows.length)return showSpan(rows[0]);},tools);ux.actions.push(rows=>longestButton.disabled=!rows.some(knownDuration));
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
