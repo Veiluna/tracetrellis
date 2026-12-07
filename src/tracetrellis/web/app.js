@@ -108,6 +108,10 @@ const SYNTHETIC_TRACE={"format": "tracetrellis/1", "spans": [{"run_id": "baselin
 function uxDownload(name,content,type="application/json"){const url=URL.createObjectURL(new Blob([content],{type}));const a=node("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 uxButton("sample-trace","下载合成 trace JSON",()=>uxDownload("synthetic-trace.json",JSON.stringify(SYNTHETIC_TRACE,null,2)),$("getting-started"));
 
+// v3.12.0 · Composite run/trace focus and exit
+
+ux.detail.push((data,box)=>{uxButton("focus-trace",ux.focus?"退出 trace 聚焦":"聚焦此 run / trace",async()=>{if(ux.focus){ux.focus=null;await refresh();uxDetail();return;}const s=data.span;const shown=detailGeneration;const all=await api("/api/spans?"+new URLSearchParams({run:s.run_id}));if(shown!==detailGeneration)return;ux.focus={run:s.run_id,trace:s.trace_id};currentSpans=all.spans.filter(r=>r.trace_id===s.trace_id);uxRender();uxDetail();},box);});
+
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
