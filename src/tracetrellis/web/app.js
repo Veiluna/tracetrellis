@@ -353,3 +353,29 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+function concurrencySegments(intervals) {
+    const events = new Map();
+    for (const [a, b] of intervals) {
+        events.set(a, (events.get(a) ?? 0) + 1);
+        events.set(b, (events.get(b) ?? 0) - 1);
+    }
+    const segments = [];
+    let previous;
+    let active = 0;
+    for (const [time, change] of [...events].sort(([a], [b]) => a < b ? -1 : 1)) {
+        if (active > 0) segments.push({range: [previous, time], active});
+        active += change;
+        previous = time;
+    }
+    return segments;
+}
+
+const windowPeak = data => concurrencySegments(data.intervals).reduce((peak, segment) => Math.max(peak, segment.active), 0);
+
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "peak", "计算峰值并发", () => {
+        requireWindow(data);
+        result.textContent = "峰值并发 " + windowPeak(data);
+    });
+});
+
