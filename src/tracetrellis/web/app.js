@@ -297,13 +297,17 @@ ux.detail.push((detail, box) => {
     uxButton("parent-window", "检查父窗覆盖", () => openParentWindow(detail, box), box);
 });
 
+const activeWindowActions = new WeakMap();
 function windowAction(controls, result, id, label, calculate) {
     return uxButton("pw-" + id, label, async () => {
+        const operation = Symbol(id);
+        activeWindowActions.set(result, operation);
+        const isCurrent = () => activeWindowActions.get(result) === operation && result.isConnected;
         result.replaceChildren();
         try {
-            await calculate();
+            await calculate(isCurrent);
         } catch (error) {
-            result.textContent = zhError(error.message);
+            if (isCurrent()) result.textContent = zhError(error.message);
         }
     }, controls);
 }
@@ -631,4 +635,22 @@ uxButton("pw-locate", "重新定位摘要的父窗", async () => {
     await showSpan({...parent, duration_ns});
     if (ux.data && identity(ux.data.span) === identity(parent)) await openParentWindow(ux.data, $("detail-tools"));
 }, tools);
+
+let pinnedParentWindow = null;
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "pin", "设为对照父窗", () => {
+        pinnedParentWindow = windowKey(data.parent);
+        result.textContent = "已选对照 " + windowIdentity(pinnedParentWindow);
+    });
+    windowAction(controls, result, "compare", "对照两个父窗", async isCurrent => {
+        if (!pinnedParentWindow || identity(pinnedParentWindow) === identity(data.parent)) {
+            throw Error("先设定一个父窗，再打开另一父窗。");
+        }
+        const baseline = await getParentWindow(pinnedParentWindow);
+        if (!isCurrent()) return;
+        const label = row => windowIdentity(row.parent) + " · " + windowRatio(row.covered, row.total) +
+            " / 峰值 " + (row.covered === null ? "未知" : windowPeak(row)) + " / 缺端点 " + row.unknown;
+        windowText(result, [label(baseline), label(data)]);
+    });
+});
 
