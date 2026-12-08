@@ -379,3 +379,17 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+let addWindowParticipants = null;
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "overlap", "列出并发窗口", () => {
+        requireWindow(data);
+        const segments = concurrencySegments(data.intervals).filter(segment => segment.active >= 2);
+        if (!segments.length) windowText(result, ["没有已观察并发窗口。"]);
+        for (const [index, segment] of segments.entries()) {
+            const row = node("p", rangeText(segment.range) + " · 并发 " + segment.active + " ");
+            if (addWindowParticipants) addWindowParticipants(data, result, row, index, segment.range);
+            result.append(row);
+        }
+    });
+});
+
