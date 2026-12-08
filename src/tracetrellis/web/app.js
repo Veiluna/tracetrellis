@@ -550,3 +550,18 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+parentWindowActions.push((data, controls, result) => {
+    const input = windowInput(controls, "offset", "相对时间（ns）", "0");
+    windowAction(controls, result, "point", "查点位活跃孩子", () => {
+        requireWindow(data);
+        const offset = windowInteger(input);
+        if (offset < 0n || offset >= data.total) {
+            windowText(result, ["查询时刻位于父窗外。父窗终点不计入。"]);
+            return;
+        }
+        const point = data.start + offset;
+        const matches = data.children.filter(child => child.interval && child.interval[0] <= point && point < child.interval[1]);
+        windowText(result, matches.length ? matches.map(windowIdentity) : ["该点没有已观察活跃孩子。"]);
+    });
+});
+
