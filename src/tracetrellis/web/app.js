@@ -332,3 +332,24 @@ function requireWindow(data) {
     if (data.covered === null) throw Error("父窗缺端点，计算结果未知。");
 }
 
+function windowGaps(start, end, intervals) {
+    const gaps = [];
+    let cursor = start;
+    for (const [a, b] of mergeWindowRanges(intervals)) {
+        if (cursor < a) gaps.push([cursor, a]);
+        cursor = b;
+    }
+    if (cursor < end) gaps.push([cursor, end]);
+    return gaps;
+}
+
+const rangeText = ([start, end]) => start + " → " + end + "（" + nsLabel(end - start) + "）";
+
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "gaps", "列出已观察空隙", () => {
+        requireWindow(data);
+        const gaps = windowGaps(data.start, data.end, data.intervals);
+        windowText(result, gaps.length ? gaps.map(rangeText) : ["父窗无已观察空隙。"]);
+    });
+});
+
