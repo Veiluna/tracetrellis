@@ -493,3 +493,31 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+parentWindowActions.push((data, controls, result) => {
+    const groups = windowGroups(data, "service");
+    function selectService(id, caption) {
+        const label = node("label", caption);
+        const select = node("select");
+        select.id = "pw-service-" + id;
+        select.append(node("option", "选择服务"));
+        select.firstChild.value = "";
+        for (const service of groups.keys()) {
+            const option = node("option", service);
+            option.value = service;
+            select.append(option);
+        }
+        label.append(select);
+        controls.append(label);
+        return select;
+    }
+    const left = selectService("left", "第一个服务");
+    const right = selectService("right", "第二个服务");
+    windowAction(controls, result, "service-overlap", "计算两服务重叠", () => {
+        requireWindow(data);
+        if (!left.value || !right.value || left.value === right.value) throw Error("请选择两个不同的服务。");
+        const intervals = [...mergeWindowRanges(groups.get(left.value)), ...mergeWindowRanges(groups.get(right.value))];
+        const segments = concurrencySegments(intervals).filter(segment => segment.active === 2).map(segment => segment.range);
+        windowText(result, [left.value + " / " + right.value + " · 重叠 " + nsLabel(windowLength(segments)), ...segments.map(rangeText)]);
+    });
+});
+

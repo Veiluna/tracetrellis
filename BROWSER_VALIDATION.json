@@ -1,8 +1,8 @@
 {
   "project": "tracetrellis",
-  "version": "3.40.0",
-  "tested_archive": "v3.40.0",
-  "archive_sha256": "7587242e2aad9aec4e9b86e390df4a4fed0c1a0c971334e1c3f803c12436b8dc",
+  "version": "3.41.0",
+  "tested_archive": "v3.41.0",
+  "archive_sha256": "096da2d28f99018205bd9c54e509f56727e79b8b9682ad9ccbee8b803b789c8b",
   "feature_result": {},
   "normal_entry": true,
   "packaged_asset": true,
