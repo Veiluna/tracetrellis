@@ -393,3 +393,14 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+addWindowParticipants = (data, result, row, index, [start, end]) => {
+    uxButton("pw-window-" + index, "检查参与孩子", () => {
+        const participants = result.querySelector("#pw-participants") ?? node("section");
+        participants.id = "pw-participants";
+        participants.replaceChildren();
+        windowText(participants, data.children.filter(child => child.interval &&
+            child.interval[0] <= start && child.interval[1] >= end).map(windowIdentity));
+        row.after(participants);
+    }, row);
+};
+
