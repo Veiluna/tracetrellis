@@ -1,6 +1,6 @@
-# TraceTrellis v3.42.0 · Quantify time counted more than once
+# TraceTrellis v3.43.0 · Show clipped and exclusive coverage by operation
 
-[Download the standalone release](https://github.com/Veiluna/tracetrellis/releases/download/v3.42.0/tracetrellis.pyz) · [中文工作台](README.md)
+[Download the standalone release](https://github.com/Veiluna/tracetrellis/releases/download/v3.43.0/tracetrellis.pyz) · [中文工作台](README.md)
 
 Load [the synthetic trace](samples/parent-window.json), open demo / parallel / root, then inspect the parent window. For the version-specific steps and observed results, see the Chinese guide.
 

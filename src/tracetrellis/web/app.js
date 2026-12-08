@@ -530,3 +530,23 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "operations", "按操作汇总裁切时长", () => {
+        requireWindow(data);
+        const groups = windowGroups(data, "name");
+        const rows = [];
+        for (const [name, ranges] of groups) {
+            let exclusive = 0n;
+            const own = mergeWindowRanges(ranges);
+            const other = mergeWindowRanges([...groups].filter(([key]) => key !== name).flatMap(([, intervals]) => intervals));
+            for (const [start, end] of own) {
+                const clipped = other.map(([a, b]) => [later(start, a), earlier(end, b)]).filter(([a, b]) => a < b);
+                exclusive += end - start - windowLength(clipped);
+            }
+            rows.push(name + "：孩子时长之和 " + nsLabel(windowLength(ranges)) +
+                " / 并集 " + nsLabel(windowLength(own)) + " / 独占 " + windowRatio(exclusive, data.total));
+        }
+        windowText(result, ["时长之和逐孩子累计。并集逐操作合并。独占排除其他操作的已知覆盖，占比以父窗为分母。", ...rows]);
+    });
+});
+
