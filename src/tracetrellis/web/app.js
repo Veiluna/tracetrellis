@@ -585,3 +585,21 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+function parentWindowSummary(data) {
+    const valid = data.covered !== null;
+    return {
+        format: "tracetrellis/parent-window/1", parent: windowKey(data.parent),
+        start_ns: data.parent.start_ns, end_ns: data.parent.end_ns,
+        duration_ns: data.total?.toString() ?? null, covered_ns: data.covered?.toString() ?? null,
+        observed_gaps: valid ? windowGaps(data.start, data.end, data.intervals).map(range => range.map(String)) : null,
+        observed_peak: valid ? windowPeak(data) : null, direct_children: data.children.length,
+        unknown_children: data.unknown, ignored_self_links: data.ignoredSelf,
+        scope: "stored_direct_children_same_run_and_trace", interval: "half_open",
+    };
+}
+
+parentWindowActions.push((data, controls) => {
+    uxButton("pw-export", "导出无属性值的诊断摘要", () =>
+        uxDownload("parent-window-summary.json", JSON.stringify(parentWindowSummary(data), null, 2)), controls);
+});
+
