@@ -1,9 +1,11 @@
 {
   "project": "tracetrellis",
-  "version": "3.48.0",
-  "tested_archive": "v3.48.0",
-  "archive_sha256": "7a4fd85edbf7548a8d92801432bef57f376be29b3460ef5ddd79a6001e61049c",
-  "feature_result": {},
+  "version": "3.49.0",
+  "tested_archive": "v3.49.0",
+  "archive_sha256": "d47637416e82c203a6ba48ffeaca5e536b3a741ac29efeee8d60d7f8cce10734",
+  "feature_result": {
+    "gate": "范围：同 run / trace 的 2 个已存储父窗，门槛 9 ns。只对已观察可计时覆盖判定，缺端点保留。\n\ndemo / parallel / b · 9007199254741125 → 9007199254741175（50 ns） / 已观察覆盖 0 ns / 缺端点 0 检查父窗\n\ndemo / parallel / root · 9007199254741175 → 9007199254741185（10 ns） / 已观察覆盖 90 ns / 缺端点 1 检查父窗"
+  },
   "normal_entry": true,
   "packaged_asset": true,
   "cwd_outside_checkout": true,
@@ -18,8 +20,6 @@
     "POST /api/import",
     "GET /api/config",
     "GET /api/spans",
-    "GET /api/span",
-    "GET /api/parent-window",
     "GET /api/span",
     "GET /api/parent-window",
     "GET /api/parent-window"

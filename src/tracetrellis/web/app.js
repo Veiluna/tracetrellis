@@ -654,3 +654,35 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+parentWindowActions.push((data, controls, result) => {
+    const input = windowInput(controls, "gap-limit", "最大允许空隙（ns）", "0");
+    windowAction(controls, result, "gate", "定位当前 trace 的超限父窗", async isCurrent => {
+        const limit = windowInteger(input);
+        if (limit < 0n) throw Error("最大允许空隙不能小于零。");
+        const current = windowKey(data.parent);
+        const response = await api("/api/parent-window?" + new URLSearchParams({...current, scope: "trace"}));
+        if (!isCurrent()) return;
+        const windows = response.parents.map(windowData);
+        windowText(result, ["范围：同 run / trace 的 " + windows.length + " 个已存储父窗，门槛 " + nsLabel(limit) +
+            "。只对已观察可计时覆盖判定，缺端点保留。"]);
+        let exceeded = 0;
+        for (const row of windows) {
+            if (row.covered === null) {
+                windowText(result, [windowIdentity(row.parent) + " · 父窗端点缺失，空隙未知 / 缺端点 " + row.unknown]);
+                continue;
+            }
+            const gap = longestWindowGap(row);
+            if (!gap || gap[1] - gap[0] <= limit) continue;
+            exceeded++;
+            const p = node("p", windowIdentity(row.parent) + " · " + rangeText(gap) +
+                " / 已观察覆盖 " + nsLabel(row.covered) + " / 缺端点 " + row.unknown + " ");
+            uxButton("pw-exceeded-" + exceeded, "检查父窗", async () => {
+                const span = {...row.parent, duration_ns: row.total?.toString() ?? null};
+                await showSpan(span);
+                if (ux.data && identity(ux.data.span) === identity(span)) await openParentWindow(ux.data, $("detail-tools"));
+            }, p);
+            result.append(p);
+        }
+        if (!exceeded) windowText(result, ["已观察范围内没有超限空隙。"]);
+    });
+});

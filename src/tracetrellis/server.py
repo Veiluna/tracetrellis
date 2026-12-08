@@ -118,6 +118,11 @@ def create_server(database, port=8765):
                     from .parent_window import window_observations
 
                     target = tuple(query.get(field) for field in ("run_id", "trace_id", "span_id"))
+                    if query.get("scope") == "trace":
+                        from .parent_window import trace_windows
+
+                        self.send(200, {"parents": trace_windows(spans, *target[:2])})
+                        return
                     result = window_observations(spans, target)
                     if result is None:
                         self.send(404, {"error": "当前数据库没有该组合身份的父窗。"})

@@ -1,6 +1,6 @@
-# TraceTrellis v3.48.0 · 对照两个父窗的覆盖率
+# TraceTrellis v3.49.0 · 定位超过空隙门槛的父窗
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.48.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.49.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面的命令启动工作台并打开指定的本地数据库。父窗样例可从下方链接另行下载。
 
@@ -13,9 +13,9 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 下载 [父窗合成样例](samples/parent-window.json)。选择该文件，点击“预览文件”和“确认导入”。打开 **demo / parallel / root**，点击“检查父窗覆盖”。同一入口适用于你自己的 native trace 或 OTLP JSON。
 
-操作 **设为对照父窗 → 打开 other / parallel / root → 对照两个父窗**。
+操作 **设置最大允许空隙 9 ns → 定位当前 trace 的超限父窗**。
 
-实测结果 **两者分别覆盖 90% 与 10%，显示各自峰值。**
+实测结果 **列出 demo / parallel / root 的 10 ns 空隙及 1 个缺失端点孩子。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -42,6 +42,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 - v3.46.0 · 导出父窗诊断摘要
 - v3.47.0 · 从摘要重新定位父窗
 - v3.48.0 · 对照两个父窗的覆盖率
+- v3.49.0 · 定位超过空隙门槛的父窗
 
 ## 本轮累积操作
 

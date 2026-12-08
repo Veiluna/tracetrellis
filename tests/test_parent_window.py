@@ -1,6 +1,6 @@
 import unittest
 
-from tracetrellis.parent_window import window_observations
+from tracetrellis.parent_window import trace_windows, window_observations
 
 
 def observation(run, trace, span, parent=None, start=9007199254741100, end=None):
@@ -26,3 +26,12 @@ class ParentWindowTests(unittest.TestCase):
 
     def test_missing_parent_is_unknown(self):
         self.assertIsNone(window_observations([], ("a", "t", "root")))
+
+    def test_trace_scan_excludes_self_only_span(self):
+        self_only = observation("a", "t", "self-only", "self-only")
+        parent = observation("a", "t", "parent", "parent")
+        child = observation("a", "t", "child", "parent")
+        parents = trace_windows([self_only, parent, child], "a", "t")
+        self.assertEqual(["parent"], [row["parent"]["span_id"] for row in parents])
+        self.assertEqual(parents[0]["self_links"], 1)
+        self.assertEqual(["child"], [row["span_id"] for row in parents[0]["children"]])
