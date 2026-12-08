@@ -521,3 +521,12 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "repeated", "计算并发重复计时", () => {
+        requireWindow(data);
+        const sum = windowLength(data.intervals);
+        windowText(result, ["已裁切孩子时长之和 " + nsLabel(sum) + " / 覆盖并集 " +
+            nsLabel(data.covered) + " / 重复计时 " + nsLabel(sum - data.covered)]);
+    });
+});
+
