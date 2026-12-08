@@ -404,3 +404,15 @@ addWindowParticipants = (data, result, row, index, [start, end]) => {
     }, row);
 };
 
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "clipped", "核对边界裁切", () => {
+        requireWindow(data);
+        const rows = data.children.filter(child => child.a !== null && child.b !== null &&
+            (child.a < data.start || child.b > data.end));
+        const label = child => windowIdentity(child) + "：左 " +
+            nsLabel(later(0n, earlier(data.start, child.b) - child.a)) + " / 右 " +
+            nsLabel(later(0n, child.b - later(data.end, child.a)));
+        windowText(result, rows.length ? rows.map(label) : ["未观察到越界孩子。"]);
+    });
+});
+

@@ -1,6 +1,6 @@
-# TraceTrellis v3.34.0 · Inspect the children active in a concurrency interval
+# TraceTrellis v3.35.0 · Quantify clipping at the parent boundaries
 
-[Download the standalone release](https://github.com/Veiluna/tracetrellis/releases/download/v3.34.0/tracetrellis.pyz) · [中文工作台](README.md)
+[Download the standalone release](https://github.com/Veiluna/tracetrellis/releases/download/v3.35.0/tracetrellis.pyz) · [中文工作台](README.md)
 
 Load [the synthetic trace](samples/parent-window.json), open demo / parallel / root, then inspect the parent window. For the version-specific steps and observed results, see the Chinese guide.
 
