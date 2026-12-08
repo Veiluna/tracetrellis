@@ -1,8 +1,8 @@
 {
   "project": "tracetrellis",
-  "version": "3.46.0",
-  "tested_archive": "v3.46.0",
-  "archive_sha256": "9ef3124ec6dca5247504ec3c75130f62fb740c4f97e80539939e73fbadfdf44b",
+  "version": "3.47.0",
+  "tested_archive": "v3.47.0",
+  "archive_sha256": "277e791c26b2ff60836452733d159c2805b11adb789297dba442ffc72a66d9ec",
   "feature_result": {},
   "normal_entry": true,
   "packaged_asset": true,
@@ -18,6 +18,10 @@
     "POST /api/import",
     "GET /api/config",
     "GET /api/spans",
+    "GET /api/span",
+    "GET /api/parent-window",
+    "GET /api/span",
+    "GET /api/parent-window",
     "GET /api/span",
     "GET /api/parent-window"
   ],

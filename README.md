@@ -1,6 +1,6 @@
-# TraceTrellis v3.46.0 · 导出父窗诊断摘要
+# TraceTrellis v3.47.0 · 从摘要重新定位父窗
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.46.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.47.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面的命令启动工作台并打开指定的本地数据库。父窗样例可从下方链接另行下载。
 
@@ -13,9 +13,9 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 下载 [父窗合成样例](samples/parent-window.json)。选择该文件，点击“预览文件”和“确认导入”。打开 **demo / parallel / root**，点击“检查父窗覆盖”。同一入口适用于你自己的 native trace 或 OTLP JSON。
 
-操作 **导出无属性值的诊断摘要**。
+操作 **导出摘要并打开另一个父窗 → 选择摘要文件 → 重新定位**。
 
-实测结果 **JSON 包含组合身份、covered_ns=90、缺端点 1 与范围说明。**
+实测结果 **回到 demo / parallel / root，重新得到 90 ns。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -40,6 +40,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 - v3.44.0 · 查询指定时刻的活跃孩子
 - v3.45.0 · 检查局部覆盖和空隙
 - v3.46.0 · 导出父窗诊断摘要
+- v3.47.0 · 从摘要重新定位父窗
 
 ## 本轮累积操作
 

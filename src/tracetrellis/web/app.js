@@ -603,3 +603,32 @@ parentWindowActions.push((data, controls) => {
         uxDownload("parent-window-summary.json", JSON.stringify(parentWindowSummary(data), null, 2)), controls);
 });
 
+const windowLocationInput = node("input");
+windowLocationInput.type = "file";
+windowLocationInput.accept = ".json,application/json";
+windowLocationInput.id = "pw-locate-file";
+windowLocationInput.setAttribute("aria-label", "父窗定位摘要文件");
+tools.append(windowLocationInput);
+uxButton("pw-locate", "重新定位摘要的父窗", async () => {
+    const file = windowLocationInput.files[0];
+    if (!file || file.size > 1024 * 1024) throw Error("请选择 1 MiB 以内的父窗定位摘要。");
+    const generation = detailGeneration;
+    const value = JSON.parse(await file.text());
+    if (value?.format !== "tracetrellis/parent-window/1" ||
+        !["run_id", "trace_id", "span_id"].every(key => typeof value.parent?.[key] === "string" && value.parent[key])) {
+        throw Error("定位摘要缺少有效的 run、trace 或 span 标识。");
+    }
+    const parent = windowKey(value.parent);
+    let data;
+    try {
+        data = await getParentWindow(parent);
+    } catch (error) {
+        if (generation === detailGeneration) $("message").textContent = "当前数据库未找到摘要父窗，或读取失败。";
+        return;
+    }
+    if (generation !== detailGeneration || windowLocationInput.files[0] !== file) return;
+    const duration_ns = data.total?.toString() ?? null;
+    await showSpan({...parent, duration_ns});
+    if (ux.data && identity(ux.data.span) === identity(parent)) await openParentWindow(ux.data, $("detail-tools"));
+}, tools);
+

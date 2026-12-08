@@ -1,8 +1,8 @@
 {
-  "version": "3.46.0",
+  "version": "3.47.0",
   "browser": "159.0.8154.6",
-  "archive_sha256": "9ef3124ec6dca5247504ec3c75130f62fb740c4f97e80539939e73fbadfdf44b",
-  "screenshot_sha256": "8d587053cb92e4fb8dd6b8a1fce5c0d2db5f1461d548b28bd75f3ef7a492eadc",
+  "archive_sha256": "277e791c26b2ff60836452733d159c2805b11adb789297dba442ffc72a66d9ec",
+  "screenshot_sha256": "a0c0a6cc4128e5b77aa3e57b0d1ea92b9ffac6fc86a4e41d32dd96085cb22c35",
   "input": "synthetic",
   "external_requests": [],
   "normal_entry": true,
