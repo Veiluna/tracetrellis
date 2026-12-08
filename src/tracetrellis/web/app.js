@@ -432,3 +432,12 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "missing", "定位缺少时间的孩子", () => {
+        const missing = data.children.filter(child => child.a === null || child.b === null);
+        const label = child => windowIdentity(child) + "：" +
+            (child.a === null && child.b === null ? "缺起止" : child.a === null ? "缺开始" : "缺结束");
+        windowText(result, missing.length ? missing.map(label) : ["直接孩子没有缺少端点。"]);
+    });
+});
+

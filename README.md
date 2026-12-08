@@ -1,6 +1,6 @@
-# TraceTrellis v3.36.0 · 定位窗外与贴边孩子
+# TraceTrellis v3.37.0 · 定位缺少端点的孩子
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.36.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.37.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面的命令启动工作台并打开指定的本地数据库。父窗样例可从下方链接另行下载。
 
@@ -13,9 +13,9 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 下载 [父窗合成样例](samples/parent-window.json)。选择该文件，点击“预览文件”和“确认导入”。打开 **demo / parallel / root**，点击“检查父窗覆盖”。同一入口适用于你自己的 native trace 或 OTLP JSON。
 
-操作 **定位父窗外的孩子**。
+操作 **定位缺少时间的孩子**。
 
-实测结果 **touch 贴右边界，right 与右边界分离。**
+实测结果 **unknown 缺结束时间。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -30,6 +30,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 - v3.34.0 · 核查并发窗口参与者
 - v3.35.0 · 量化父窗裁切
 - v3.36.0 · 定位窗外与贴边孩子
+- v3.37.0 · 定位缺少端点的孩子
 
 ## 本轮累积操作
 
