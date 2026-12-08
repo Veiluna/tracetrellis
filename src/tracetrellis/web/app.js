@@ -441,3 +441,17 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+function longestWindowGap(data) {
+    return windowGaps(data.start, data.end, data.intervals).reduce((longest, gap) =>
+        !longest || gap[1] - gap[0] > longest[1] - longest[0] ? gap : longest, null);
+}
+
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "longest", "定位最长已观察空隙", () => {
+        requireWindow(data);
+        const longest = longestWindowGap(data);
+        windowText(result, [longest ? rangeText(longest) + " · 并列时取最早一段" :
+            data.total === 0n ? "零长父窗，无可计量空隙。" : "父窗已被已观察可计时孩子覆盖。"]);
+    });
+});
+
