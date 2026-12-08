@@ -474,3 +474,22 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+function windowGroups(data, field) {
+    const groups = new Map();
+    for (const child of data.children) {
+        const group = groups.get(child[field]) ?? [];
+        if (child.interval) group.push(child.interval);
+        groups.set(child[field], group);
+    }
+    return groups;
+}
+
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "services", "汇总各服务覆盖", () => {
+        requireWindow(data);
+        const groups = windowGroups(data, "service");
+        const lines = [...groups].map(([name, ranges]) => name + "：" + nsLabel(windowLength(mergeWindowRanges(ranges))));
+        windowText(result, ["只计已知区间。不同服务可能覆盖同一段。", ...lines]);
+    });
+});
+
