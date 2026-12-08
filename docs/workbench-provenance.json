@@ -1,7 +1,10 @@
 {
-  "asset_sha256": "c9985cae1bcf49994828ef72a84fe6fc6ca7863ea5fb5e8af05db670c1dee3fa",
-  "source": "本版独立 pyz 的实际 Chromium 截图",
-  "default_language": "zh-CN",
-  "external_requests": 0,
-  "synthetic": true
+  "version": "3.30.0",
+  "browser": "159.0.8154.6",
+  "archive_sha256": "75a36ebd1c5b6c45bf32d17820c4cc0d73bfd79bf8043b48d74118cdf48f115f",
+  "screenshot_sha256": "f41fb36f6b474e76abf3556a58c80c9f2577dab7df7bb9aef2c38742f66a7b3d",
+  "input": "synthetic",
+  "external_requests": [],
+  "normal_entry": true,
+  "cwd_outside_checkout": true
 }

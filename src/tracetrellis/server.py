@@ -114,6 +114,15 @@ def create_server(database, port=8765):
                 elif url.path == "/api/spans":
                     selected = select(spans, **{k: query.get(k) or None for k in ("run", "service", "status", "min_ms")})
                     self.send(200, {"spans": [{**s, "duration_ns": duration_ns(s), **inspect_span(s)} for s in selected], "tokens": __import__("tracetrellis.tokens", fromlist=["token_usage"]).token_usage(selected), "statistics": __import__("tracetrellis.statistics", fromlist=["statistics"]).statistics(selected), "diagnostics": visible_diagnostics(spans, selected), "waterfall": __import__("tracetrellis.waterfall", fromlist=["waterfall"]).waterfall(selected)})
+                elif url.path == "/api/parent-window":
+                    from .parent_window import window_observations
+
+                    target = tuple(query.get(field) for field in ("run_id", "trace_id", "span_id"))
+                    result = window_observations(spans, target)
+                    if result is None:
+                        self.send(404, {"error": "当前数据库没有该组合身份的父窗。"})
+                    else:
+                        self.send(200, result)
                 elif url.path == "/api/compare":
                     from .compare import compare
                     self.send(200, compare(spans, query.get("before"), query.get("after")))

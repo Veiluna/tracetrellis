@@ -1,24 +1,29 @@
-# TraceTrellis v3.29.0：按服务显示失败率与有效分母并返回匹配集合
+# TraceTrellis v3.30.0 · 计算直接孩子覆盖并集
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.29.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.30.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
-页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面命令在空目录运行，生成示例文件；已有文件不会被覆盖。
+页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面的命令启动工作台并打开指定的本地数据库。父窗样例可从下方链接另行下载。
 
 ```sh
-python tracetrellis.pyz sample -o synthetic-trace.json
 python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 # 打开 http://127.0.0.1:8765/
 ```
 
 维护人实发通用攻略：https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0
 
-选择 `synthetic-trace.json` → 预览文件 → 确认导入，可看到 baseline/candidate 共 7 个 span，其中 1 个耗时未知。仅预览不写入数据库。然后选择 run 并打开 span。自己的 native trace 或 OTLP JSON 也使用相同的本地文件入口。
+下载 [父窗合成样例](samples/parent-window.json)。选择该文件，点击“预览文件”和“确认导入”。打开 **demo / parallel / root**，点击“检查父窗覆盖”。同一入口适用于你自己的 native trace 或 OTLP JSON。
 
-本版可判定演示：**服务失败率中 model 为 1/2，点击返回对应 2 项证据。**
+操作 **检查父窗覆盖**。
+
+实测结果 **覆盖 90 ns / 父窗 100 ns，报告 8 个直接孩子。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
 仅绑定数字回环地址，不访问上游服务。所有操作通过正常工作台入口完成，导出与打印摘要均注明实际范围；生成清单不等于人工评审。
+
+## 父窗与草稿操作
+
+- v3.30.0 · 计算直接孩子覆盖并集
 
 ## 本轮累积操作
 

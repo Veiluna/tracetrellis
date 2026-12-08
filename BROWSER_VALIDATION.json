@@ -1,13 +1,28 @@
 {
   "project": "tracetrellis",
-  "version": "3.29.0",
+  "version": "3.30.0",
+  "tested_archive": "v3.30.0",
+  "archive_sha256": "75a36ebd1c5b6c45bf32d17820c4cc0d73bfd79bf8043b48d74118cdf48f115f",
+  "feature_result": {},
   "normal_entry": true,
   "packaged_asset": true,
   "cwd_outside_checkout": true,
   "external_requests": [],
+  "workbench_requests": [
+    "GET /",
+    "GET /style.css",
+    "GET /app.js",
+    "GET /api/config",
+    "GET /api/spans",
+    "POST /api/preview",
+    "POST /api/import",
+    "GET /api/config",
+    "GET /api/spans",
+    "GET /api/span",
+    "GET /api/parent-window"
+  ],
   "page_errors": [],
   "chromium": "159.0.8154.6",
-  "passed": true,
-  "default_language": "zh-CN",
-  "independent_html_verified": true
+  "default_locale": "zh-CN",
+  "passed": true
 }

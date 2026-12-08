@@ -228,3 +228,107 @@ ux.actions.push(rows => {
 // 中文界面仅翻译产品文案，用户输入及机器字段保持原样。
 function zhError(message){if(/[\u3400-\u9fff]/.test(message))return message;if(/environment must map/.test(message))return "环境必须使用合法的显式合成变量名并映射 JSON 值。";if(/JSON|Unexpected token|Unexpected end|Expecting|property name|position|line [0-9]/i.test(message))return "JSON 格式错误，请检查引号、逗号、括号与字段类型。";console.info("后端校验诊断",message);return "输入未通过校验，请检查文件结构、必填字段、数值范围和所选版本。";}
 const untranslatedApi=api;api=async function(...args){try{return await untranslatedApi(...args);}catch(error){throw Error(zhError(error.message));}};
+
+const parentWindowActions = [];
+const windowKey = span => ({run_id: span.run_id, trace_id: span.trace_id, span_id: span.span_id});
+const windowIdentity = span => Object.values(windowKey(span)).join(" / ");
+const nsLabel = value => value === null ? "未知" : value + " ns";
+const later = (a, b) => a > b ? a : b;
+const earlier = (a, b) => a < b ? a : b;
+
+function windowData(data) {
+    const start = data.parent.start_ns === null ? null : BigInt(data.parent.start_ns);
+    const end = data.parent.end_ns === null ? null : BigInt(data.parent.end_ns);
+    const children = data.children.map(child => {
+        const a = child.start_ns === null ? null : BigInt(child.start_ns);
+        const b = child.end_ns === null ? null : BigInt(child.end_ns);
+        const interval = a === null || b === null || start === null || end === null || start === end
+            ? null : [later(start, a), earlier(end, b)];
+        return {...child, a, b, interval: interval && interval[0] < interval[1] ? interval : null};
+    });
+    const intervals = children.filter(child => child.interval).map(child => child.interval);
+    const covered = start === null || end === null ? null : windowLength(mergeWindowRanges(intervals));
+    return {parent: data.parent, total: covered === null ? null : end - start,
+        children, start, end, intervals, covered,
+        unknown: children.filter(child => child.a === null || child.b === null).length,
+        ignoredSelf: data.self_links};
+}
+
+function mergeWindowRanges(intervals) {
+    const merged = [];
+    for (const [start, end] of [...intervals].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
+        const prior = merged.at(-1);
+        if (prior && start <= prior[1]) prior[1] = later(prior[1], end);
+        else merged.push([start, end]);
+    }
+    return merged;
+}
+
+const windowLength = intervals => intervals.reduce((sum, [start, end]) => sum + end - start, 0n);
+
+async function getParentWindow(parent) {
+    return windowData(await api("/api/parent-window?" + new URLSearchParams(windowKey(parent))));
+}
+
+async function openParentWindow(detail, toolsBox) {
+    const data = await getParentWindow(detail.span);
+    if (ux.data !== detail || !toolsBox.isConnected) return;
+    toolsBox.querySelector("#parent-window-panel")?.remove();
+    const box = node("section");
+    box.id = "parent-window-panel";
+    const controls = node("div", undefined, "parent-window-controls");
+    const result = node("section");
+    result.id = "pw-result";
+    result.setAttribute("aria-live", "polite");
+    box.append(
+        node("h4", "父窗与直接孩子"),
+        node("p", windowIdentity(data.parent)),
+        node("p", "已观测孩子覆盖 " + nsLabel(data.covered) + " / 父窗 " + nsLabel(data.total)),
+        node("p", data.children.length + " 个直接孩子（同 run / trace 的已存储范围）。缺端点 " +
+            data.unknown + "。未覆盖仅指没有已观测可计时孩子覆盖。"),
+        controls, result
+    );
+    if (data.ignoredSelf) box.append(node("p", "自指关系 " + data.ignoredSelf + "，未计为直接孩子。"));
+    for (const add of parentWindowActions) add(data, controls, result);
+    toolsBox.append(box);
+}
+
+ux.detail.push((detail, box) => {
+    uxButton("parent-window", "检查父窗覆盖", () => openParentWindow(detail, box), box);
+});
+
+function windowAction(controls, result, id, label, calculate) {
+    return uxButton("pw-" + id, label, async () => {
+        result.replaceChildren();
+        try {
+            await calculate();
+        } catch (error) {
+            result.textContent = zhError(error.message);
+        }
+    }, controls);
+}
+
+function windowText(result, lines) {
+    for (const line of lines) result.append(node("p", line));
+}
+
+function windowInput(controls, id, caption, initial = "") {
+    const label = node("label", caption);
+    const input = node("input");
+    input.id = "pw-" + id;
+    input.value = initial;
+    label.append(input);
+    controls.append(label);
+    return input;
+}
+
+function windowInteger(input) {
+    const text = input.value.trim();
+    if (!/^-?\d{1,80}$/.test(text)) throw Error("请输入整数纳秒或整数门槛。");
+    return BigInt(text);
+}
+
+function requireWindow(data) {
+    if (data.covered === null) throw Error("父窗缺端点，计算结果未知。");
+}
+

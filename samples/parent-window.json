@@ -1,0 +1,174 @@
+{
+  "format": "tracetrellis/1",
+  "spans": [
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "root",
+      "parent_id": null,
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741100,
+      "end_ns": 9007199254741200,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "a",
+      "parent_id": "root",
+      "service": "search",
+      "name": "fetch",
+      "start_ns": 9007199254741090,
+      "end_ns": 9007199254741140,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "b",
+      "parent_id": "root",
+      "service": "model",
+      "name": "fetch",
+      "start_ns": 9007199254741125,
+      "end_ns": 9007199254741175,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "c",
+      "parent_id": "root",
+      "service": "model",
+      "name": "finish",
+      "start_ns": 9007199254741185,
+      "end_ns": 9007199254741205,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "touch",
+      "parent_id": "root",
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741200,
+      "end_ns": 9007199254741225,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "right",
+      "parent_id": "root",
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741210,
+      "end_ns": 9007199254741230,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "zero",
+      "parent_id": "root",
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741150,
+      "end_ns": 9007199254741150,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "unknown",
+      "parent_id": "root",
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741180,
+      "end_ns": null,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "left",
+      "parent_id": "root",
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741080,
+      "end_ns": 9007199254741085,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "nested",
+      "parent_id": "b",
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741175,
+      "end_ns": 9007199254741185,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "demo",
+      "trace_id": "parallel",
+      "span_id": "empty",
+      "parent_id": null,
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741200,
+      "end_ns": 9007199254741200,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "other",
+      "trace_id": "parallel",
+      "span_id": "root",
+      "parent_id": null,
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741100,
+      "end_ns": 9007199254741200,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    },
+    {
+      "run_id": "other",
+      "trace_id": "parallel",
+      "span_id": "a",
+      "parent_id": "root",
+      "service": "gateway",
+      "name": "dispatch",
+      "start_ns": 9007199254741110,
+      "end_ns": 9007199254741120,
+      "attributes": {
+        "sample": "private-synthetic"
+      }
+    }
+  ]
+}

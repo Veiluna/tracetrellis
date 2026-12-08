@@ -1,5 +1,7 @@
-# v3.29.0 验证记录
+# v3.30.0 验证记录
 
-本版正常独立 pyz 入口通过真实 Chromium 159 验证；页面、旧及新增交互、独立 HTML 报告与审计/回执摘要均默认简体中文。使用外部合成文件与检出目录之外的工作目录，外部网络请求为 0。
+真实 Chromium 通过独立 pyz 正常入口操作本版合成样例，工作目录位于检出目录外，页面默认简体中文，外部请求为 0。用浏览器在旧版复现了新增动作不可用，在本版验证样例实际结果。
 
-Python 3.11（UTF-8 模式）与 3.14 累积 unittest 均通过。变更 Python 文件 Ruff 与 JavaScript 语法检查通过。两个解释器构建字节完全相同，SHA256：`c9985cae1bcf49994828ef72a84fe6fc6ca7863ea5fb5e8af05db670c1dee3fa`。
+Python 3.11 与 3.14 累积 unittest、变更 Python 文件 Ruff、JavaScript 语法检查均通过。两个解释器独立构建字节相同。
+
+构建校验字段：same standalone SHA256 `75a36ebd1c5b6c45bf32d17820c4cc0d73bfd79bf8043b48d74118cdf48f115f`

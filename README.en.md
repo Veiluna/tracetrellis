@@ -1,3 +1,11 @@
+# TraceTrellis v3.30.0 · Inspect the union of observed child coverage
+
+[Download the standalone release](https://github.com/Veiluna/tracetrellis/releases/download/v3.30.0/tracetrellis.pyz) · [中文工作台](README.md)
+
+Load [the synthetic trace](samples/parent-window.json), open demo / parallel / root, then inspect the parent window. For the version-specific steps and observed results, see the Chinese guide.
+
+---
+
 # TraceTrellis v3.29.0 · Service failure rates with valid denominator
 
 [Download v3.29.0: tracetrellis.pyz](https://github.com/Veiluna/tracetrellis/releases/download/v3.29.0/tracetrellis.pyz) · [Candidate file / 本地候选产物](tracetrellis.pyz) · Python 3.11+ · MIT
