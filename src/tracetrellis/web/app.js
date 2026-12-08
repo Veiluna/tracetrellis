@@ -416,3 +416,19 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+parentWindowActions.push((data, controls, result) => {
+    windowAction(controls, result, "outside", "定位父窗外的孩子", () => {
+        requireWindow(data);
+        const rows = [];
+        for (const child of data.children) {
+            if (child.a === null || child.b === null) continue;
+            const where = child.b < data.start ? "左侧分离" :
+                child.a > data.end ? "右侧分离" :
+                child.b === data.start && child.a === data.end ? "同一零长边界" :
+                child.b === data.start ? "贴左边界" : child.a === data.end ? "贴右边界" : null;
+            if (where) rows.push(windowIdentity(child) + "：" + where);
+        }
+        windowText(result, rows.length ? rows : ["未观察到完整落在父窗外或与边缘相接的孩子。"]);
+    });
+});
+
