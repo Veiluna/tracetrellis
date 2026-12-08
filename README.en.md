@@ -1,6 +1,6 @@
-# TraceTrellis v3.44.0 · Find children active at a relative timestamp
+# TraceTrellis v3.45.0 · Inspect coverage inside a relative subwindow
 
-[Download the standalone release](https://github.com/Veiluna/tracetrellis/releases/download/v3.44.0/tracetrellis.pyz) · [中文工作台](README.md)
+[Download the standalone release](https://github.com/Veiluna/tracetrellis/releases/download/v3.45.0/tracetrellis.pyz) · [中文工作台](README.md)
 
 Load [the synthetic trace](samples/parent-window.json), open demo / parallel / root, then inspect the parent window. For the version-specific steps and observed results, see the Chinese guide.
 

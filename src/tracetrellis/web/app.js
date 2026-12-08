@@ -565,3 +565,23 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+parentWindowActions.push((data, controls, result) => {
+    const from = windowInput(controls, "from", "起始偏移（ns）", "0");
+    const until = windowInput(controls, "until", "终止偏移（ns）", data.total?.toString());
+    windowAction(controls, result, "subwindow", "检查局部覆盖", () => {
+        requireWindow(data);
+        const a = windowInteger(from);
+        const b = windowInteger(until);
+        if (b < a) throw Error("终止偏移须大于或等于起始偏移。");
+        const l = earlier(data.total, later(0n, a));
+        const r = earlier(data.total, later(0n, b));
+        const start = data.start + l;
+        const end = data.start + r;
+        const clipped = data.intervals.map(([x, y]) => [later(start, x), earlier(end, y)]).filter(([x, y]) => x < y);
+        const covered = windowLength(mergeWindowRanges(clipped));
+        windowText(result, ["输入 " + a + " → " + b + " ns／裁切后 " + l + " → " + r + " ns",
+            "覆盖 " + nsLabel(covered) + " / 空隙 " + nsLabel(end - start - covered),
+            ...windowGaps(start, end, clipped).map(rangeText)]);
+    });
+});
+

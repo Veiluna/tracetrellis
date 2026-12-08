@@ -1,6 +1,6 @@
-# TraceTrellis v3.44.0 · 查询指定时刻的活跃孩子
+# TraceTrellis v3.45.0 · 检查局部覆盖和空隙
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.44.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.45.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
 
 页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面的命令启动工作台并打开指定的本地数据库。父窗样例可从下方链接另行下载。
 
@@ -13,9 +13,9 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 下载 [父窗合成样例](samples/parent-window.json)。选择该文件，点击“预览文件”和“确认导入”。打开 **demo / parallel / root**，点击“检查父窗覆盖”。同一入口适用于你自己的 native trace 或 OTLP JSON。
 
-操作 **设置相对时间 40 ns → 查点位活跃孩子**。
+操作 **输入 -10 与 80 → 检查局部覆盖**。
 
-实测结果 **只有 demo / parallel / b，100 ns 位于父窗外。**
+实测结果 **裁到 [0,80) ns，覆盖 75 ns，空隙 5 ns。**
 
 所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
 
@@ -38,6 +38,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 - v3.42.0 · 量化并发重复计时
 - v3.43.0 · 按操作汇总裁切时长
 - v3.44.0 · 查询指定时刻的活跃孩子
+- v3.45.0 · 检查局部覆盖和空隙
 
 ## 本轮累积操作
 
