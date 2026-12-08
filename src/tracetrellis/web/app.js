@@ -455,3 +455,22 @@ parentWindowActions.push((data, controls, result) => {
     });
 });
 
+function windowRatio(numerator, total) {
+    if (total === 0n || total === null) return nsLabel(numerator) + " / " + nsLabel(total) + "（占比未知）";
+    const basisPoints = numerator * 10000n / total;
+    const fraction = (basisPoints % 100n).toString().padStart(2, "0").replace(/0+$/, "");
+    const percent = (basisPoints / 100n).toString() + (fraction ? "." + fraction : "");
+    return nsLabel(numerator) + " / " + nsLabel(total) + "（" + percent + "%）";
+}
+
+parentWindowActions.push((data, controls, result) => {
+    const threshold = windowInput(controls, "minimum", "最低并发数", "2");
+    windowAction(controls, result, "threshold", "计算达到门槛的时长", () => {
+        requireWindow(data);
+        const minimum = windowInteger(threshold);
+        if (minimum < 1n) throw Error("并发门槛至少为 1。");
+        const ranges = concurrencySegments(data.intervals).filter(segment => BigInt(segment.active) >= minimum);
+        windowText(result, [windowRatio(windowLength(ranges.map(segment => segment.range)), data.total)]);
+    });
+});
+
