@@ -1,15 +1,16 @@
-# TraceTrellis v3.49.0 · 定位超过空隙门槛的父窗
+# TraceTrellis v3.50.0 · 本地链路工作台
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.49.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+[返回首页](README.md) · [数据库调用回归检查](docs/DB_CHECK.md) · [下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.50.0/tracetrellis.pyz) · [English](README.en.md)
 
-页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面的命令启动工作台并打开指定的本地数据库。父窗样例可从下方链接另行下载。
+使用 Python 3.11 或更高版本。以下命令启动本地工作台，打开指定的 SQLite 笔记本。页面默认简体中文。
 
 ```sh
 python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
-# 打开 http://127.0.0.1:8765/
 ```
 
-维护人实发通用攻略：https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0
+在浏览器打开 [127.0.0.1:8765](http://127.0.0.1:8765/)。需要自动比较两个导出文件时，可直接运行首页的 `db-check` 命令。
+
+## 用父窗口定位未覆盖时间
 
 下载 [父窗合成样例](samples/parent-window.json)。选择该文件，点击“预览文件”和“确认导入”。打开 **demo / parallel / root**，点击“检查父窗覆盖”。同一入口适用于你自己的 native trace 或 OTLP JSON。
 
@@ -21,7 +22,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 仅绑定数字回环地址，不访问上游服务。所有操作通过正常工作台入口完成，导出与打印摘要均注明实际范围；生成清单不等于人工评审。
 
-## 父窗与草稿操作
+## 父窗口分析
 
 - v3.30.0 · 计算直接孩子覆盖并集
 - v3.31.0 · 列出已观察的父窗空隙
@@ -44,7 +45,7 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 - v3.48.0 · 对照两个父窗的覆盖率
 - v3.49.0 · 定位超过空隙门槛的父窗
 
-## 本轮累积操作
+## 链路筛选与调查
 
 - v3.10.0：空库和已有数据的可操作入门导航
 - v3.11.0：下载合成 trace，文件预览并确认后导入
@@ -73,4 +74,4 @@ python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
 
 ## 验证与构建
 
-`python -m unittest discover -s tests` 运行累积测试。Windows Python 3.11 使用 UTF-8 模式。`python scripts/build.py` 构建独立程序，固定时间戳、权限与排序；Python 3.11 和 3.14 生成相同字节。浏览器截图来自本版实际 pyz、数字回环地址及外部合成文件，见 [工作台截图](docs/workbench.png)。
+`python -m unittest discover -s tests` 运行累积测试。Windows Python 3.11 使用 UTF-8 模式。`python scripts/build.py` 构建独立程序，固定时间戳、权限与排序；Python 3.11 和 3.14 生成相同字节。可查看 [v3.49.0 工作台截图](docs/workbench.png)与[本版验收](VALIDATION.md)。

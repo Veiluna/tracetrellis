@@ -4,7 +4,7 @@ import sqlite3
 import sys
 from importlib.resources import files
 
-from . import __version__
+from . import __version__, db_check
 from .errors import TraceError
 from .importer import load_file
 from .store import Store
@@ -15,6 +15,7 @@ def build_parser():
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--db", default="tracetrellis.sqlite")
     commands = parser.add_subparsers(dest="command", required=True)
+    db_check.add_command(commands)
     imp = commands.add_parser("import", help="Import native trace JSON")
     imp.add_argument("file")
     imp.add_argument("--run", default="default", help="Run identifier for OTLP files")
@@ -82,6 +83,8 @@ def build_parser():
 
 def execute(args):
     from .outputs import check_output, write_bytes
+    if args.command == "db-check":
+        return db_check.run(args)
     if getattr(args, "output", None) is not None:
         check_output(args.output, (args.db,))
     if args.command == "sample":
@@ -166,7 +169,8 @@ def execute(args):
 
 
 def main(argv=None):
-    from .portable_cli import COMMANDS, main as portable_main
+    from .portable_cli import COMMANDS
+    from .portable_cli import main as portable_main
     arguments = sys.argv[1:] if argv is None else argv
     if arguments and arguments[0] in COMMANDS:
         try:
@@ -178,8 +182,9 @@ def main(argv=None):
         args = build_parser().parse_args(argv)
         result = execute(args)
         if result is not None:
-            print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-        return result["exit_code"] if args.command == "check" else 0
+            # Preserve non-ASCII endpoint labels even in a legacy Windows CI pipe.
+            print(json.dumps(result, ensure_ascii=args.command == "db-check", indent=2, allow_nan=False))
+        return result["exit_code"] if args.command in {"check", "db-check"} else 0
     except (TraceError, OSError, sqlite3.Error, ValueError, TypeError, RecursionError) as error:
         print("tracetrellis: " + str(error), file=sys.stderr)
         return 2

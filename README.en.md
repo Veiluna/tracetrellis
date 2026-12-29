@@ -1,4 +1,27 @@
-# TraceTrellis v3.49.0 · Find parent windows above an observed-gap threshold
+# TraceTrellis v3.50.0 · Catch database call regressions before a merge
+
+[Download the Python 3.11+ zipapp](https://github.com/Veiluna/tracetrellis/releases/download/v3.50.0/tracetrellis.pyz) · [Interactive example in Chinese](https://veiluna.github.io/tracetrellis/) · [中文](README.md)
+
+Two versions return exactly the same 20 orders. The second version fetches line items once per order, taking the number of SQLite reads from 2 to 21 per request. Run both scenarios locally with the Python standard library.
+
+```sh
+python tracetrellis.pyz db-check --demo regression --html regression.html
+python tracetrellis.pyz db-check --demo fixed --html fixed.html
+```
+
+The first command deliberately exits 1. Open the resulting report, then run the second command to check the batched fix (exit 0). The demo runs real SQLite statements with synthetic requests. The optional [Flask example](examples/flask-sqlite/) uses loopback HTTP and OpenTelemetry instrumentation.
+
+For a test of your own, export two independent OTLP JSON or JSONL batches. Use matching workloads and sampling settings. The default requires at least 20 requests per endpoint on each side and permits no increase in P95 database spans per request.
+
+```sh
+python tracetrellis.pyz db-check baseline.jsonl candidate.jsonl --service shop-api --route /orders --html review.html
+```
+
+Read the JSON on stdout or use the process status in CI. Exit 2 indicates insufficient evidence or invalid input/output. Group identity uses service, HTTP method and route template. Zero observed calls can indicate incomplete instrumentation. When counts increase, investigate workload size, retries and per-record queries. Reports contain service names and route templates, so check them before sharing. [Input and policy details in Chinese](docs/DB_CHECK.md)
+
+## Earlier workflows
+
+### TraceTrellis v3.49.0 · Find parent windows above an observed-gap threshold
 
 [Download the standalone release](https://github.com/Veiluna/tracetrellis/releases/download/v3.49.0/tracetrellis.pyz) · [中文工作台](README.md)
 

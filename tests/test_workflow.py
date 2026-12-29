@@ -3,14 +3,16 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from tracetrellis.store import Store
-from tracetrellis.importer import parse_document
 from tracetrellis.errors import TraceError
+from tracetrellis.importer import parse_document
+from tracetrellis.store import Store
 
 
 def make_span(sid="a", **changes):
-    value = dict(run_id="run", trace_id="trace", span_id=sid, service="api", name="request", start_ns=10, end_ns=30)
+    value = {"run_id": "run", "trace_id": "trace", "span_id": sid, "service": "api",
+             "name": "request", "start_ns": 10, "end_ns": 30}
     value.update(changes)
     return value
 
@@ -115,8 +117,9 @@ class ExportTests(unittest.TestCase):
 class ServerTests(unittest.TestCase):
     def test_loopback_list_detail_and_host_boundary(self):
         import threading
-        import urllib.request
         import urllib.error
+        import urllib.request
+
         from tracetrellis.server import create_server
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "data.sqlite"
@@ -128,14 +131,17 @@ class ServerTests(unittest.TestCase):
             thread.start()
             try:
                 url = "http://127.0.0.1:" + str(server.server_port)
-                payload = json.load(urllib.request.urlopen(url + "/api/spans"))
+                with urllib.request.urlopen(url + "/api/spans") as response:
+                    payload = json.load(response)
                 self.assertEqual(payload["spans"][0]["name"], "<script>alert(1)</script>")
                 self.assertEqual(payload["spans"][0]["start_ns"], "10")
                 request = urllib.request.Request(url + "/api/spans", headers={"Host": "evil.invalid"})
                 with self.assertRaises(urllib.error.HTTPError) as error:
                     urllib.request.urlopen(request)
-                self.assertEqual(error.exception.code, 403)
-                self.assertIn(b"textContent", urllib.request.urlopen(url + "/app.js").read())
+                with error.exception:
+                    self.assertEqual(error.exception.code, 403)
+                with urllib.request.urlopen(url + "/app.js") as response:
+                    self.assertIn(b"textContent", response.read())
             finally:
                 server.shutdown()
                 server.server_close()
@@ -144,8 +150,9 @@ class ServerTests(unittest.TestCase):
 class BrowserImportTests(unittest.TestCase):
     def test_preview_commit_and_csrf(self):
         import threading
-        import urllib.request
         import urllib.error
+        import urllib.request
+
         from tracetrellis.server import create_server
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "data.sqlite"
@@ -157,7 +164,8 @@ class BrowserImportTests(unittest.TestCase):
                 if token:
                     headers["X-TraceTrellis-Token"] = server.token
                 request = urllib.request.Request(url + endpoint, json.dumps(body).encode(), headers)
-                return json.load(urllib.request.urlopen(request))
+                with urllib.request.urlopen(request) as response:
+                    return json.load(response)
             try:
                 body = {"document_text": json.dumps(native(make_span(start_ns=1700000000000000001, end_ns=1700000000000000009))), "run_id": "browser"}
                 preview = post("/api/preview", body)
@@ -165,12 +173,14 @@ class BrowserImportTests(unittest.TestCase):
                 store = Store(path)
                 self.assertEqual(store.spans(), [])
                 store.close()
-                with self.assertRaises(urllib.error.HTTPError):
+                with self.assertRaises(urllib.error.HTTPError) as rejected:
                     post("/api/import", {**body, "digest": preview["digest"]}, False)
+                rejected.exception.close()
                 self.assertEqual(post("/api/import", {**body, "digest": preview["digest"]})["inserted"], 1)
                 self.assertEqual(post("/api/import", {**body, "digest": preview["digest"]})["unchanged"], 1)
-                with self.assertRaises(urllib.error.HTTPError):
+                with self.assertRaises(urllib.error.HTTPError) as changed:
                     post("/api/import", {**body, "digest": "changed"})
+                changed.exception.close()
             finally:
                 server.shutdown()
                 server.server_close()
@@ -236,7 +246,7 @@ class SelfTimeTests(unittest.TestCase):
 
 class SavedQueryTests(unittest.TestCase):
     def test_reopen_and_rerun_current_data(self):
-        from tracetrellis.saved import save_query, run_query, list_queries
+        from tracetrellis.saved import list_queries, run_query, save_query
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "trace.sqlite"
             store = Store(path)
@@ -290,8 +300,9 @@ class RuleTests(unittest.TestCase):
 class BundleTests(unittest.TestCase):
     def test_restore_fresh_notebook_and_reject_tamper(self):
         import zipfile
+
         from tracetrellis.bundle import pack, restore
-        from tracetrellis.saved import save_query, run_query
+        from tracetrellis.saved import run_query, save_query
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "investigation.zip"
             source = Store(":memory:")

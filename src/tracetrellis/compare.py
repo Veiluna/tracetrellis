@@ -1,28 +1,32 @@
 """Compare two runs by service/operation, disclosing missing groups."""
+from collections import defaultdict
+
 from .errors import TraceError
 from .health import inspect_span
 from .model import duration_ns
+from .statistics import statistics
 
 
 def aggregate(spans):
-    groups = {}
+    # Partition once. Scanning the input again for each operation also
+    # produced empty percentiles for single-use iterators.
+    buckets = defaultdict(list)
     for span in spans:
-        identity = (span["service"], span["name"])
-        group = groups.setdefault(identity, {"count": 0, "known": 0, "unknown": 0, "total_duration_ns": 0, "errors": 0})
-        group["count"] += 1
-        group["errors"] += int(inspect_span(span)["failed"])
-        duration = duration_ns(span)
-        if duration is None:
-            group["unknown"] += 1
-        else:
-            group["known"] += 1
-            group["total_duration_ns"] += duration
-    for group in groups.values():
-        if not group["known"]:
-            group["total_duration_ns"] = None
-    from .statistics import statistics
-    for identity, group in groups.items():
-        group.update(statistics([s for s in spans if (s["service"], s["name"]) == identity]))
+        buckets[span["service"], span["name"]].append(span)
+    groups = {}
+    for identity, batch in buckets.items():
+        stats = statistics(batch)
+        total = sum(t for s in batch if (t := duration_ns(s)) is not None)
+        groups[identity] = {
+            "count": stats["count"],
+            "known": stats["known"],
+            "unknown": stats["unknown"],
+            "total_duration_ns": total if stats["known"] else None,
+            "errors": sum(inspect_span(s)["failed"] for s in batch),
+            "p50_ns": stats["p50_ns"],
+            "p95_ns": stats["p95_ns"],
+            "method": stats["method"],
+        }
     return groups
 
 

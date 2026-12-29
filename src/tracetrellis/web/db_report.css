@@ -1,0 +1,237 @@
+:root {
+  --paper: #f6f7f3;
+  --ink: #173630;
+  --dim: #546964;
+  --rule: #d6dfd9;
+  --green: #14654f;
+  --mint: #e6f3ed;
+  --mono: Consolas, "Liberation Mono", monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font: 15px/1.6 "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body, h1, h2, p, figure { margin: 0 }
+body { overflow-wrap: anywhere }
+button, input { font: inherit; color: inherit; border: 0; background: none }
+button { cursor: pointer }
+button:hover { background: var(--mint) }
+:focus-visible { outline: 3px solid #b25b1e; outline-offset: 3px }
+small { font-size: 13px; font-weight: 400; color: var(--dim) }
+.wrap { width: min(1140px, 91%); margin: auto }
+.fail { --accent: #b13f22; --tint: #ffede4; --bar: #d35b38 }
+.pass { --accent: var(--green); --tint: var(--mint); --bar: #31876a }
+.unknown { --accent: #80530f; --tint: #fff3d8; --bar: #b67f30 }
+.logo, button svg, .search svg {
+  width: 18px; height: 18px; stroke: currentColor; fill: none;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+header { background: #123a33; color: #fff }
+header .wrap { display: flex; align-items: center; min-height: 64px; gap: 10px }
+.logo { width: 32px; height: 32px; color: #a3e6b3; stroke-width: 2.4 }
+.logo circle { fill: currentColor; stroke: none }
+header strong { font-size: 22px; letter-spacing: -.8px }
+header span { border-left: 1px solid #53736c; padding-left: 18px; margin-left: 8px; color: #d3e6df }
+nav { margin-left: 25px; display: flex; gap: 5px; font-size: 14px }
+nav a { padding: 7px 15px; color: white; text-decoration: none; border-radius: 5px }
+nav a:hover { background: #31594f }
+nav [aria-current], nav [aria-current]:hover { color: var(--ink); background: #c4efcb; font-weight: 600 }
+nav a:last-child { color: #d3e6df }
+#print {
+  display: none; align-items: center; gap: 8px; font-size: 14px;
+  border: 1px solid #69867f; border-radius: 6px; padding: 6px 13px; margin-left: auto;
+}
+#print:hover { background: #31594f }
+.interactive #print { display: flex }
+.intro, h1, .verdict, figcaption, .toolbar { display: flex; flex-wrap: wrap; align-items: center }
+.intro { margin: 30px 0 22px; justify-content: space-between; gap: 12px }
+h1 { font-size: clamp(24px, 2.35vw, 34px); line-height: 1.4; gap: 16px }
+h1 span, .verdict b {
+  color: var(--accent); background: var(--tint); border-radius: 4px;
+  padding: 4px 10px; font-size: 14px; font-weight: 600;
+}
+h1 span::before, td b::before {
+  content: ""; display: inline-block; width: 7px; height: 7px;
+  border-radius: 50%; background: currentColor; margin: 0 7px 2px 0;
+}
+.intro p { color: var(--dim); margin-top: 6px; font-size: 14px }
+.source { text-align: right; font-size: 15px }
+.source p { margin-top: 2px }
+article, .blank {
+  background: white; border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: 0 2px 4px #163e3006; margin-bottom: 25px; scroll-margin: 12px;
+}
+.blank { padding: 35px }
+.interactive article:not(.selected), #listing { display: none }
+.interactive #listing { display: block }
+.overview { display: grid; grid-template-columns: 42% 58%; padding: 28px 32px }
+h2 { font-size: 19px; line-height: 1.45 }
+.finding { padding-right: 24px; min-width: 0; align-self: center }
+.method, .route, .service { font-family: var(--mono) }
+.method { color: var(--green); font-weight: 700 }
+.finding h2 { font-size: 22px }
+.service { font-weight: normal; color: var(--dim); font-size: 14px }
+.finding .service { border-left: 1px solid var(--rule); padding-left: 13px; margin-left: 6px }
+.measure { font-size: 14px; color: var(--dim); margin-top: 16px }
+.score {
+  display: flex; align-items: baseline; column-gap: 10px; flex-wrap: wrap;
+  font-size: 64px; font-weight: 600; line-height: 1.16; margin: 0 0 15px;
+}
+.score span { font: 400 42px/1 Arial, sans-serif; color: #82958e; align-self: center }
+.score strong { font-weight: 650; color: var(--accent) }
+.score small { font-size: 18px }
+.score em { font: 600 18px/1.4 var(--mono); color: var(--accent); margin-left: 5px }
+.unavailable { color: var(--accent); font-size: 32px; font-weight: 600; margin: 10px 0 20px }
+.verdict { gap: 12px; color: var(--dim); font-size: 14px }
+.verdict strong { color: var(--ink); font-size: 16px }
+figure {
+  border-left: 1px solid var(--rule); padding-left: 34px; min-width: 0;
+  --label: 90px; --number: 68px;
+}
+figcaption { justify-content: space-between; font-weight: 600; font-size: 16px; margin-bottom: 15px }
+.plot { max-height: 274px; overflow: auto }
+.hint { margin: 0 8px; color: var(--green) }
+.bucket {
+  display: grid; grid-template-columns: var(--label) minmax(0, 1fr) var(--number);
+  align-items: center; min-height: 61px; break-inside: avoid;
+}
+.bucket span { font-size: 15px; font-weight: 600 }
+.bucket small { display: block }
+.bucket b { font-size: 16px; text-align: right }
+.bucket svg { width: 100%; height: 26px; background: #eef2ee; fill: #428472; border-radius: 3px }
+.bucket path { stroke: #fff; stroke-width: 2 }
+.candidate svg { fill: var(--bar) }
+.candidate b { color: var(--accent) }
+.missing { color: var(--dim); padding: 15px 0 }
+.axis {
+  display: grid; grid-template-columns: repeat(5, 20%); margin: 4px var(--number) 0 var(--label);
+  font: 13px var(--mono); color: var(--dim); border-top: 1px solid #bfccc5;
+  position: sticky; bottom: 0; background: white;
+}
+.axis span { text-align: center; transform: translateX(-50%) }
+.axis span:last-child { position: absolute; left: 100%; width: 20% }
+.axis span::before { content: ""; display: block; height: 5px; width: 1px; background: #bfccc5; margin: 0 auto 5px }
+aside {
+  border-top: 1px solid var(--rule); padding: 15px 32px; border-radius: 0 0 10px 10px;
+  display: flex; gap: 16px; align-items: baseline; background: #eff4ee; font-size: 14px;
+}
+aside b { flex: none; color: var(--green) }
+.toolbar { gap: 18px; margin: 27px 0 14px }
+#count { color: var(--dim); font: 14px var(--mono); margin-left: 4px }
+#filters { display: flex; gap: 3px }
+#filters button, .search, #empty button { font-size: 14px; padding: 7px 13px; border-radius: 6px }
+#filters [aria-pressed=true], #empty button { background: var(--ink); color: white }
+.search {
+  display: flex; align-items: center; gap: 7px; background: white; color: var(--dim);
+  border: 1px solid #bfcdc5; margin-left: auto; max-width: 100%;
+}
+input { min-width: 0; width: 200px; color: var(--ink) }
+input::placeholder { color: #677a73 }
+table { width: 100%; border-collapse: collapse; table-layout: fixed }
+th, td { text-align: right; padding: 12px 20px 12px 0; border-bottom: 1px solid var(--rule) }
+th:first-child { width: 34%; text-align: left; padding-left: 18px }
+thead th { font-size: 14px; color: var(--dim); background: #e8ede7; font-weight: 500 }
+tbody tr { cursor: pointer; background: #fff }
+tbody tr:hover, tr:has([aria-current]) { background: #e5f1ea }
+tr:has([aria-current]) th { box-shadow: inset 3px 0 var(--green) }
+tbody button { padding: 0; text-align: left; font-size: 16px; font-weight: 600; max-width: 100% }
+tbody .service, td small { display: block }
+td { font-size: 16px; font-weight: 600 }
+td b, .delta { color: var(--accent) }
+td b { font-size: 14px; font-weight: 600 }
+#empty { text-align: center; padding: 25px 0 }
+footer { margin: 32px 0 45px; border-top: 1px solid var(--rule); padding-top: 22px; color: var(--dim) }
+footer h2 { font-size: 16px; margin-bottom: 10px; color: var(--ink) }
+footer p { font-size: 14px; margin-top: 5px }
+@media screen and (max-width: 930px) {
+  .overview { padding: 24px; grid-template-columns: 43% 57% }
+  figure { padding-left: 18px; --label: 76px; --number: 58px }
+  .score { font-size: 52px; column-gap: 6px }
+  .toolbar { gap: 10px }
+  input { width: 162px }
+  th, td { padding-right: 12px }
+  th:first-child { width: 32% }
+}
+@media screen and (max-width: 790px) {
+  .wrap { width: 92% }
+  header .wrap { min-height: 56px; gap: 6px; flex-wrap: wrap; padding: 8px 0 }
+  nav { order: 3; margin: 2px 0 0; width: 100% }
+  nav a { text-align: center; padding: 8px 4px; flex: auto }
+  header strong { font-size: 19px }
+  header span { display: none }
+  #print { font-size: 13px; padding: 8px 10px }
+  h1 { gap: 8px; font-size: 22px }
+  h1 span { font-size: 13px; padding: 4px 7px }
+  .intro { margin: 19px 0 15px; gap: 8px }
+  .intro p { font-size: 13px }
+  .source { text-align: left; font-size: 13px }
+  .source p { display: inline; margin-left: 8px }
+  .overview { display: block; padding: 20px }
+  .finding { padding: 0 }
+  .finding h2 { font-size: 19px }
+  .measure { margin-top: 12px }
+  .score { margin-bottom: 10px }
+  figure { border: 0; border-top: 1px solid var(--rule); padding: 15px 0 0; margin-top: 17px }
+  figcaption { font-size: 15px; margin-bottom: 8px }
+  .bucket { min-height: 53px }
+  .plot { max-height: 242px }
+  .wide span:not(:first-child,:last-child) { visibility: hidden }
+  .wide span:last-child { width: auto; white-space: nowrap }
+  .bucket svg { height: 20px }
+  aside { padding: 14px 20px; display: block }
+  aside b { margin-right: 9px }
+  .toolbar { justify-content: space-between }
+  #filters { order: 3; width: 100%; gap: 0 }
+  #filters button { flex: auto; padding: 9px 3px }
+  .search { margin-left: 0; flex: 1 1 226px; max-width: 360px }
+  input { flex: 1; width: 170px }
+  table, tbody { display: block }
+  thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden }
+  tbody tr:not([hidden]) {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 14px; border-bottom: 1px solid var(--rule); gap: 10px 5px;
+  }
+  th:first-child, td { padding: 0; text-align: left; border: 0; font-size: 15px }
+  tbody th:first-child { grid-column: 1 / 4; width: auto }
+  td:last-child { grid-column: 4; grid-row: 1; text-align: right }
+  td b { font-size: 13px }
+  td b::before { display: none }
+  td small { font-size: 12px }
+  td::before { display: block; font-size: 12px; color: var(--dim); font-weight: 400 }
+  td:nth-child(2)::before { content: "基线 P95" }
+  td:nth-child(3)::before { content: "本次 P95" }
+  td:nth-child(4)::before { content: "允许上限" }
+  td:nth-child(5)::before { content: "变化" }
+  tr:has([aria-current]) th { box-shadow: none }
+  tr:has([aria-current]) { box-shadow: inset 3px 0 var(--green) }
+}
+@media print {
+  @page { margin: 12mm }
+  :root { background: white; font-size: 11pt; print-color-adjust: exact }
+  .wrap { width: 100% }
+  .interactive article:not(.selected) { display: block }
+  .interactive #listing, .interactive #print, nav, .hint span { display: none }
+  header { background: none; color: var(--ink); border-bottom: 1px solid var(--rule) }
+  header span, .logo { color: var(--green) }
+  header .wrap { min-height: 42px }
+  .intro { margin: 10px 0 }
+  h1 { font-size: 21px }
+  .intro p, .source, footer p, aside { font-size: 12px }
+  .source { text-align: left }
+  article, footer { break-inside: avoid; box-shadow: none; margin-bottom: 10px }
+  .overview { padding: 12px }
+  .finding h2 { font-size: 17px }
+  .score { font-size: 40px; margin-bottom: 6px }
+  .measure { margin-top: 8px }
+  .verdict b { padding: 3px 6px }
+  figure { padding-left: 12px; --label: 75px; --number: 55px }
+  figcaption { margin-bottom: 4px; font-size: 14px }
+  .bucket { min-height: 44px }
+  .bucket span, .bucket b { font-size: 13px }
+  .bucket svg { height: 19px }
+  .plot { max-height: none; overflow: visible }
+  .axis { position: relative }
+  aside { padding: 8px 12px; gap: 10px }
+  footer { margin-top: 16px; padding-top: 12px }
+}

@@ -1,0 +1,113 @@
+{
+  "scope": "compare() in memory, synthetic, one warm-up per archive, sequential runs",
+  "samples": [
+    {
+      "version": "3.49.0",
+      "archive_sha256": "d47637416e82c203a6ba48ffeaca5e536b3a741ac29efeee8d60d7f8cce10734",
+      "python": "3.14.7",
+      "platform": "Windows AMD64",
+      "spans": 40000,
+      "groups": 1,
+      "per_group_per_run": 20000,
+      "elapsed_ms": [
+        51.5879,
+        55.909,
+        53.791,
+        61.9713,
+        58.9099
+      ],
+      "median_ms": 55.909,
+      "result_sha256": "52d67738c6871741d44629a70faed8c6f73834fa06f78e53656155afe4b1498e"
+    },
+    {
+      "version": "3.50.0",
+      "archive_sha256": "f7a539593e5b9915f6d6c3c2b3a1e11fcaa5dd264d7ca843a5522055df7d4559",
+      "python": "3.14.7",
+      "platform": "Windows AMD64",
+      "spans": 40000,
+      "groups": 1,
+      "per_group_per_run": 20000,
+      "elapsed_ms": [
+        41.2906,
+        41.2263,
+        44.0479,
+        40.7324,
+        43.6986
+      ],
+      "median_ms": 41.2906,
+      "result_sha256": "52d67738c6871741d44629a70faed8c6f73834fa06f78e53656155afe4b1498e"
+    },
+    {
+      "version": "3.49.0",
+      "archive_sha256": "d47637416e82c203a6ba48ffeaca5e536b3a741ac29efeee8d60d7f8cce10734",
+      "python": "3.14.7",
+      "platform": "Windows AMD64",
+      "spans": 40000,
+      "groups": 50,
+      "per_group_per_run": 400,
+      "elapsed_ms": [
+        194.3169,
+        201.4373,
+        197.6026,
+        197.1438,
+        197.6219
+      ],
+      "median_ms": 197.6026,
+      "result_sha256": "53759bc16869972a3e3af36029b1096b76250f1d5c2f113121c0454cc05103f5"
+    },
+    {
+      "version": "3.50.0",
+      "archive_sha256": "f7a539593e5b9915f6d6c3c2b3a1e11fcaa5dd264d7ca843a5522055df7d4559",
+      "python": "3.14.7",
+      "platform": "Windows AMD64",
+      "spans": 40000,
+      "groups": 50,
+      "per_group_per_run": 400,
+      "elapsed_ms": [
+        46.9768,
+        46.9306,
+        42.3543,
+        45.4856,
+        43.5904
+      ],
+      "median_ms": 45.4856,
+      "result_sha256": "53759bc16869972a3e3af36029b1096b76250f1d5c2f113121c0454cc05103f5"
+    },
+    {
+      "version": "3.49.0",
+      "archive_sha256": "d47637416e82c203a6ba48ffeaca5e536b3a741ac29efeee8d60d7f8cce10734",
+      "python": "3.14.7",
+      "platform": "Windows AMD64",
+      "spans": 40000,
+      "groups": 500,
+      "per_group_per_run": 40,
+      "elapsed_ms": [
+        1429.6738,
+        1352.436,
+        1403.2176,
+        1369.0993,
+        1367.3619
+      ],
+      "median_ms": 1369.0993,
+      "result_sha256": "7a8bf14764c68b6e29278728056b18ec33f4dd18adb85c6853b7f49f07200eb1"
+    },
+    {
+      "version": "3.50.0",
+      "archive_sha256": "f7a539593e5b9915f6d6c3c2b3a1e11fcaa5dd264d7ca843a5522055df7d4559",
+      "python": "3.14.7",
+      "platform": "Windows AMD64",
+      "spans": 40000,
+      "groups": 500,
+      "per_group_per_run": 40,
+      "elapsed_ms": [
+        54.3198,
+        47.2902,
+        47.9595,
+        45.7067,
+        48.5175
+      ],
+      "median_ms": 47.9595,
+      "result_sha256": "7a8bf14764c68b6e29278728056b18ec33f4dd18adb85c6853b7f49f07200eb1"
+    }
+  ]
+}

@@ -1,76 +1,43 @@
-# TraceTrellis v3.49.0 · 定位超过空隙门槛的父窗
+# TraceTrellis
 
-[下载本版独立程序](https://github.com/Veiluna/tracetrellis/releases/download/v3.49.0/tracetrellis.pyz) · [本地候选产物](tracetrellis.pyz) · [English](README.en.md) · Python 3.11+ · MIT
+**合并代码前，检查同一个接口是否悄悄多查了数据库。** 把两次测试导出的 OpenTelemetry 链路交给 TraceTrellis，按接口对比每个请求的数据库调用次数。开发者看中文离线报告，CI 和 Agent 读取 JSON 与退出码。
 
-页面默认简体中文。典型任务是用单个下载产物检查本地合成证据。下面的命令启动工作台并打开指定的本地数据库。父窗样例可从下方链接另行下载。
+[打开交互演示](https://veiluna.github.io/tracetrellis/) · [看批量修复后的结果](https://veiluna.github.io/tracetrellis/fixed.html) · [下载 v3.50.0 单文件](https://github.com/Veiluna/tracetrellis/releases/download/v3.50.0/tracetrellis.pyz) · [原有链路工作台](README.zh-CN.md) · [English](README.en.md)
+
+![20 笔订单返回结果相同，订单列表的 P95 数据库调用从 2 次升到 21 次，两个对照接口保持稳定](docs/query-regression.png)
+
+## 跑一次退化，再跑一次修复
+
+下载上面的 `tracetrellis.pyz`，在同一目录用 Python 3.11 或更高版本执行。独立程序只使用 Python 标准库。
 
 ```sh
-python tracetrellis.pyz --db investigation.sqlite3 serve --port 8765
-# 打开 http://127.0.0.1:8765/
+python tracetrellis.pyz db-check --demo regression --html regression.html
 ```
 
-维护人实发通用攻略：https://gist.github.com/Veiluna/1f0e3235d7e26d18eb5b4f601e8943e0
+打开 `regression.html`。每次请求都返回相同的 20 笔订单和对应明细。改动前先查一次订单，再批量取明细。改动后在循环里查了 20 次明细。每次共 **2 → 21 次**，程序返回 `1`，表示成功发现超限。
 
-下载 [父窗合成样例](samples/parent-window.json)。选择该文件，点击“预览文件”和“确认导入”。打开 **demo / parallel / root**，点击“检查父窗覆盖”。同一入口适用于你自己的 native trace 或 OTLP JSON。
+```sh
+python tracetrellis.pyz db-check --demo fixed --html fixed.html
+```
 
-操作 **设置最大允许空隙 9 ns → 定位当前 trace 的超限父窗**。
+恢复批量读取后，订单列表回到 **2 次**，所有三组通过，程序返回 `0`。两条命令都实际执行内存 SQLite 查询，并逐次核对返回内容。内置订单、HTTP 请求和链路结构为合成数据。另有[使用真实本机 HTTP 请求与 OpenTelemetry SDK 的 Flask 实验](examples/flask-sqlite/)。
 
-实测结果 **列出 demo / parallel / root 的 10 ns 空隙及 1 个缺失端点孩子。**
+## 用自己的链路检查一次改动
 
-所有输入示例均为显式合成数据。页面、预览和错误默认中文；机器字段名、命令、版本哈希和用户输入保持原样。缺失测量及缺少观测保持未知，不能推断为零、成功或已匹配。
+从同一套测试分别采集基线和候选版本，保持数据量、缓存状态和采样配置一致。每侧可以是一个 OTLP JSON 对象，也可以是每行一个导出批次的 JSONL 文件。两次运行使用独立的 trace ID。
 
-仅绑定数字回环地址，不访问上游服务。所有操作通过正常工作台入口完成，导出与打印摘要均注明实际范围；生成清单不等于人工评审。
+```sh
+python tracetrellis.pyz db-check before.jsonl after.jsonl --service shop-api --route /orders --min-requests 20 --max-extra 1 --html review.html
+```
 
-## 父窗与草稿操作
+这条命令要求两侧各至少 20 个请求，候选的每请求数据库调用次数 P95 最多比基线多 1 次。去掉筛选可比较所有接口。报告写入新文件，已有文件受到保护。只需要机器输出时省略 `--html`。
 
-- v3.30.0 · 计算直接孩子覆盖并集
-- v3.31.0 · 列出已观察的父窗空隙
-- v3.32.0 · 计算峰值并发
-- v3.33.0 · 列出并发窗口
-- v3.34.0 · 核查并发窗口参与者
-- v3.35.0 · 量化父窗裁切
-- v3.36.0 · 定位窗外与贴边孩子
-- v3.37.0 · 定位缺少端点的孩子
-- v3.38.0 · 定位最长已观察空隙
-- v3.39.0 · 核对并发门槛占比
-- v3.40.0 · 按服务汇总覆盖
-- v3.41.0 · 计算服务间重叠
-- v3.42.0 · 量化并发重复计时
-- v3.43.0 · 按操作汇总裁切时长
-- v3.44.0 · 查询指定时刻的活跃孩子
-- v3.45.0 · 检查局部覆盖和空隙
-- v3.46.0 · 导出父窗诊断摘要
-- v3.47.0 · 从摘要重新定位父窗
-- v3.48.0 · 对照两个父窗的覆盖率
-- v3.49.0 · 定位超过空隙门槛的父窗
+|退出码|含义|下一步|
+|---|---|---|
+|`0`|可比较的全部选中接口都在预算内|保存本次输入和使用的阈值|
+|`1`|至少一个接口有充分证据且超限|在报告中看分布，检查循环查询、重试及输入规模|
+|`2`|证据不足或输入、输出有误|查看 JSON 中的 `reason` 或标准错误，补采或修正参数|
 
-## 本轮累积操作
+输出含服务名、HTTP 方法和路由模板。请先确认这些字段适合分享。报告省略 SQL、请求载荷和 trace ID。工具在本地分析已导出的数据，采集覆盖率会影响结果。仅凭次数增长无法断定 ORM 故障或线上耗时变化。
 
-- v3.10.0：空库和已有数据的可操作入门导航
-- v3.11.0：下载合成 trace，文件预览并确认后导入
-- v3.12.0：聚焦同 run/trace 并退出
-- v3.13.0：对返回集合即时搜索操作名
-- v3.14.0：只看明确错误并恢复全部
-- v3.15.0：按已知耗时降序，未知另列
-- v3.16.0：只看耗时未知并检查证据
-- v3.17.0：按已观察服务筛选并查看范围计数
-- v3.18.0：打开最长的可信耗时 span
-- v3.19.0：跳到同 run/trace 的有效父节点
-- v3.20.0：列出直接孩子并逐个导航
-- v3.21.0：只看异常事件并恢复全部事件
-- v3.22.0：按属性键搜索并清除
-- v3.23.0：导出标明各部分的组合身份
-- v3.24.0：在会话调查清单保留所选 span
-- v3.25.0：导出默认省略属性与事件正文的证据清单
-- v3.26.0：对照两个 span，未知耗时不参与差值
-- v3.27.0：跨 run 保留可适用筛选并一键清空
-- v3.28.0：生成已知与未知计数的可打印范围摘要
-- v3.29.0：按服务显示失败率与有效分母并返回匹配集合
-
-## 其他既有入口
-
-运行 `python tracetrellis.pyz --help` 可查看完整命令。可迁移计划与回执对比见 [中文用法](docs/PORTABLE.md)，英文历史完整说明见 [English](README.en.md)。数据库保留在用户明确指定的本地路径。
-
-## 验证与构建
-
-`python -m unittest discover -s tests` 运行累积测试。Windows Python 3.11 使用 UTF-8 模式。`python scripts/build.py` 构建独立程序，固定时间戳、权限与排序；Python 3.11 和 3.14 生成相同字节。浏览器截图来自本版实际 pyz、数字回环地址及外部合成文件，见 [工作台截图](docs/workbench.png)。
+[输入字段、分组算法与 CI 接入](docs/DB_CHECK.md) · [本版测试和性能复现](VALIDATION.md) · [完整命令与本地笔记本](README.zh-CN.md) · [MIT 许可](LICENSE)
